@@ -6,6 +6,8 @@ Sistema de gestão para a academia e complexo aquático Acqua Planet. O frontend
 
 Leia primeiro [`AGENTS.md`](AGENTS.md), que orienta agentes de desenvolvimento, e depois [`DEPLOY.md`](DEPLOY.md), que traz a configuração passo a passo de Supabase, Cloudflare Pages e da API fiscal opcional.
 
+Para configurar e validar a integração de NFS-e com o Corvo, siga [`CORVO_SETUP.md`](CORVO_SETUP.md). A integração requer variáveis privadas no backend e a migração no Supabase; não exige uma senha Supabase no GitHub.
+
 Resumo da configuração mínima:
 
 1. Criar um projeto no Supabase e aplicar `supabase/migrations/001_initial_schema.sql`.
