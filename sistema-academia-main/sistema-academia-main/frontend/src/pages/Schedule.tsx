@@ -1,0 +1,750 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { api } from '../services/api';
+import { GymClass, Student, HidroVacancyBlock, PilatesVacancySlot } from '../types';
+import { Badge } from '../components/ui/Badge';
+import { Modal } from '../components/ui/Modal';
+import {
+  Clock,
+  MapPin,
+  Users,
+  Waves,
+  UserCheck,
+  Search,
+  Sparkles,
+  CalendarDays,
+  CheckCircle2,
+  Edit3
+} from 'lucide-react';
+
+type ScheduleTab = 'hidro' | 'pilates' | 'cards';
+
+export const Schedule: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<ScheduleTab>('hidro');
+  const [classes, setClasses] = useState<GymClass[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [vagasHidro, setVagasHidro] = useState<HidroVacancyBlock[]>([]);
+  const [vagasPilates, setVagasPilates] = useState<PilatesVacancySlot[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Filtros
+  const [modalityFilter, setModalityFilter] = useState('all');
+  const [hidroTimeFilter, setHidroTimeFilter] = useState('all');
+  const [hidroPoolFilter, setHidroPoolFilter] = useState('all');
+  const [hidroGroupFilter, setHidroGroupFilter] = useState('all');
+  const [slotSearch, setSlotSearch] = useState('');
+
+  // Modal matricular aluno em turma (visão Cards)
+  const [selectedClass, setSelectedClass] = useState<GymClass | null>(null);
+  const [studentToEnroll, setStudentToEnroll] = useState('');
+
+  // Modal editar vaga (Hidro ou Pilates)
+  const [editingSlot, setEditingSlot] = useState<{
+    kind: 'hidro' | 'pilates';
+    blockId: string;
+    title: string;
+    slotNumber: number;
+    day?: string;
+    currentName: string;
+  } | null>(null);
+  const [slotNameInput, setSlotNameInput] = useState('');
+  const [savingSlot, setSavingSlot] = useState(false);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const [cls, stds, vacs] = await Promise.all([
+        api.getClasses(modalityFilter !== 'all' ? modalityFilter : undefined),
+        api.getStudents(),
+        api.getVacancies()
+      ]);
+      setClasses(cls);
+      setStudents(stds);
+      setVagasHidro(vacs.hidro || []);
+      setVagasPilates(vacs.pilates || []);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, [modalityFilter]);
+
+  const handleEnroll = async () => {
+    if (!selectedClass || !studentToEnroll) return;
+    try {
+      await api.enrollInClass(selectedClass.id, studentToEnroll);
+      setSelectedClass(null);
+      setStudentToEnroll('');
+      loadData();
+    } catch (err: any) {
+      alert(err.message || 'Erro ao matricular');
+    }
+  };
+
+  const handleSaveSlot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSlot) return;
+    setSavingSlot(true);
+    try {
+      const cleaned = slotNameInput.trim() || null;
+      if (editingSlot.kind === 'hidro' && editingSlot.day) {
+        await api.updateHidroVacancy(editingSlot.blockId, {
+          slot_number: editingSlot.slotNumber,
+          day: editingSlot.day,
+          student_name: cleaned
+        });
+      } else if (editingSlot.kind === 'pilates') {
+        await api.updatePilatesVacancy(editingSlot.blockId, {
+          slot_number: editingSlot.slotNumber,
+          student_name: cleaned
+        });
+      }
+      setEditingSlot(null);
+      await loadData();
+    } catch (err: any) {
+      alert(err.message || 'Erro ao atualizar vaga');
+    } finally {
+      setSavingSlot(false);
+    }
+  };
+
+  const openSlotEditor = (
+    kind: 'hidro' | 'pilates',
+    blockId: string,
+    title: string,
+    slotNumber: number,
+    currentName: string | null,
+    day?: string
+  ) => {
+    setEditingSlot({
+      kind,
+      blockId,
+      title,
+      slotNumber,
+      day,
+      currentName: currentName || ''
+    });
+    setSlotNameInput(currentName || '');
+  };
+
+  // Filtros da aba Vagas Hidro
+  const hidroTimes = useMemo(() => {
+    return Array.from(new Set(vagasHidro.map((b) => b.time))).sort();
+  }, [vagasHidro]);
+
+  const filteredHidro = useMemo(() => {
+    const q = slotSearch.trim().toLowerCase();
+    return vagasHidro.filter((b) => {
+      if (hidroTimeFilter !== 'all' && b.time !== hidroTimeFilter) return false;
+      if (hidroPoolFilter !== 'all' && b.pool !== hidroPoolFilter) return false;
+      if (hidroGroupFilter !== 'all' && b.group !== hidroGroupFilter) return false;
+      if (q) {
+        const hasMatch = b.slots.some((sl) =>
+          Object.values(sl.occupants).some((name) => name && name.toLowerCase().includes(q))
+        );
+        if (!hasMatch) return false;
+      }
+      return true;
+    });
+  }, [vagasHidro, hidroTimeFilter, hidroPoolFilter, hidroGroupFilter, slotSearch]);
+
+  // Agrupamento lado a lado (Horário + Grupo de Dias -> Piscina Janela / Piscina Porta)
+  const hidroPairs = useMemo(() => {
+    const groups: Record<string, { time: string; group: string; janela?: HidroVacancyBlock; porta?: HidroVacancyBlock }> = {};
+    filteredHidro.forEach((b) => {
+      const key = `${b.time}|${b.group}`;
+      if (!groups[key]) {
+        groups[key] = { time: b.time, group: b.group };
+      }
+      if (b.pool.includes('Janela')) groups[key].janela = b;
+      else groups[key].porta = b;
+    });
+    return Object.values(groups);
+  }, [filteredHidro]);
+
+  // Resumos de vagas
+  const hidroStats = useMemo(() => {
+    let totalPositions = 0;
+    let totalOccupied = 0;
+    vagasHidro.forEach((b) => {
+      b.days.forEach((d) => {
+        totalPositions += b.max_slots;
+        totalOccupied += b.occupied_by_day[d] || 0;
+      });
+    });
+    return {
+      totalPositions,
+      totalOccupied,
+      totalFree: Math.max(0, totalPositions - totalOccupied)
+    };
+  }, [vagasHidro]);
+
+  const pilatesStats = useMemo(() => {
+    const totalPositions = vagasPilates.reduce((acc, b) => acc + b.max_capacity, 0);
+    const totalOccupied = vagasPilates.reduce((acc, b) => acc + b.occupied_count, 0);
+    return {
+      totalPositions,
+      totalOccupied,
+      totalFree: Math.max(0, totalPositions - totalOccupied)
+    };
+  }, [vagasPilates]);
+
+  const pilatesTimes = useMemo(() => {
+    return Array.from(new Set(vagasPilates.map((b) => b.time))).sort();
+  }, [vagasPilates]);
+
+  const renderHidroBlockCard = (block: HidroVacancyBlock) => {
+    const q = slotSearch.trim().toLowerCase();
+    return (
+      <div key={block.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+        <div className="px-5 py-4 bg-gradient-to-r from-acqua-50/90 to-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <Badge variant="aqua" className="text-[10px]">{block.pool}</Badge>
+              <span className="text-xs font-extrabold text-slate-900">{block.time}</span>
+              <span className="text-[11px] font-semibold text-slate-500">({block.group})</span>
+            </div>
+            {block.note && (
+              <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                Obs. planilha: {block.note}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {block.days.map((d) => {
+              const free = block.free_by_day[d] ?? 0;
+              return (
+                <span
+                  key={d}
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                    free === 0
+                      ? 'bg-rose-50 text-rose-700 border-rose-200'
+                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  }`}
+                >
+                  {d.replace(' feira', '')}: {free} {free === 1 ? 'vaga' : 'vagas'}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-100 bg-slate-50/60 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <th className="py-2.5 px-3 text-center w-10">Nº</th>
+                {block.days.map((d) => (
+                  <th key={d} className="py-2.5 px-3">
+                    {d} ({block.occupied_by_day[d]}/{block.max_slots})
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {block.slots.map((sl) => (
+                <tr key={sl.slot_number} className="hover:bg-slate-50/70">
+                  <td className="py-1.5 px-3 text-center font-mono text-[11px] font-bold text-slate-400">
+                    {sl.slot_number}
+                  </td>
+                  {block.days.map((d) => {
+                    const occupant = sl.occupants[d];
+                    const matches = q && occupant && occupant.toLowerCase().includes(q);
+                    return (
+                      <td key={d} className="py-1 px-2">
+                        <button
+                          type="button"
+                          onClick={() => openSlotEditor('hidro', block.id, block.title, sl.slot_number, occupant, d)}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-all flex items-center justify-between gap-1 group cursor-pointer ${
+                            matches
+                              ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300'
+                              : occupant
+                              ? 'bg-slate-50 hover:bg-acqua-50 text-slate-800 font-semibold border border-slate-200/70'
+                              : 'bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-700 border border-dashed border-emerald-300/80'
+                          }`}
+                        >
+                          <span className="truncate">{occupant || 'Vaga livre'}</span>
+                          <Edit3 className="w-3 h-3 opacity-0 group-hover:opacity-60 shrink-0" />
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Topo + Sub-abas */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Grade de Turmas & Mapa de Vagas</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Dados sincronizados das abas <strong>vagas hidro</strong> e <strong>vagas pilates</strong> da planilha
+          </p>
+        </div>
+
+        {/* Sub-abas */}
+        <div className="inline-flex p-1 rounded-2xl bg-white border border-slate-200 shadow-xs self-start">
+          <button
+            onClick={() => setActiveTab('hidro')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'hidro'
+                ? 'bg-acqua-600 text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <Waves className="w-3.5 h-3.5" />
+            Vagas Hidro ({vagasHidro.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('pilates')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'pilates'
+                ? 'bg-acqua-600 text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Vagas Pilates ({vagasPilates.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('cards')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'cards'
+                ? 'bg-acqua-600 text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <CalendarDays className="w-3.5 h-3.5" />
+            Turmas ({classes.length})
+          </button>
+        </div>
+      </div>
+
+      {/* ABA 1: VAGAS HIDRO (PISCINA JANELA & PISCINA PORTA) */}
+      {activeTab === 'hidro' && (
+        <div className="space-y-5">
+          {/* Resumo + Filtros */}
+          <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="px-3 py-1 rounded-xl bg-acqua-50 text-acqua-800 font-bold border border-acqua-100">
+                  Posições ocupadas (semana): {hidroStats.totalOccupied}
+                </span>
+                <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                  Vagas livres (semana): {hidroStats.totalFree}
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  Clique em qualquer célula para preencher ou liberar uma vaga
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Buscar aluno nas raias..."
+                  value={slotSearch}
+                  onChange={(e) => setSlotSearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
+                />
+              </div>
+
+              <select
+                value={hidroTimeFilter}
+                onChange={(e) => setHidroTimeFilter(e.target.value)}
+                className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-acqua-500"
+              >
+                <option value="all">Todos os Horários</option>
+                {hidroTimes.map((t) => (
+                  <option key={t} value={t}>Horário {t}</option>
+                ))}
+              </select>
+
+              <select
+                value={hidroPoolFilter}
+                onChange={(e) => setHidroPoolFilter(e.target.value)}
+                className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-acqua-500"
+              >
+                <option value="all">Ambas as Piscinas</option>
+                <option value="Piscina Janela">Piscina Janela</option>
+                <option value="Piscina Porta">Piscina Porta</option>
+              </select>
+
+              <select
+                value={hidroGroupFilter}
+                onChange={(e) => setHidroGroupFilter(e.target.value)}
+                className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-acqua-500"
+              >
+                <option value="all">Todos os Dias</option>
+                <option value="2ª, 4ª e 6ª">2ª, 4ª e 6ª feira</option>
+                <option value="3ª e 5ª">3ª e 5ª feira</option>
+              </select>
+            </div>
+          </div>
+
+          {hidroPairs.map((pair) => (
+            <div key={`${pair.time}-${pair.group}`} className="space-y-2.5">
+              <div className="flex items-center gap-2 px-1">
+                <Clock className="w-4 h-4 text-acqua-600" />
+                <h3 className="text-sm font-extrabold text-slate-800">
+                  Hidroginástica — {pair.time} ({pair.group})
+                </h3>
+              </div>
+              <div className={`grid grid-cols-1 ${pair.janela && pair.porta ? 'xl:grid-cols-2' : ''} gap-5`}>
+                {pair.janela && renderHidroBlockCard(pair.janela)}
+                {pair.porta && renderHidroBlockCard(pair.porta)}
+              </div>
+            </div>
+          ))}
+
+          {hidroPairs.length === 0 && !loading && (
+            <div className="bg-white rounded-3xl p-10 text-center text-xs text-slate-400 border border-slate-100">
+              Nenhuma turma ou aluno encontrado para os filtros selecionados.
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ABA 2: VAGAS PILATES */}
+      {activeTab === 'pilates' && (
+        <div className="space-y-5">
+          <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="px-3 py-1 rounded-xl bg-acqua-50 text-acqua-800 font-bold border border-acqua-100">
+                Vagas ocupadas: {pilatesStats.totalOccupied} / {pilatesStats.totalPositions}
+              </span>
+              <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                Vagas livres no Pilates: {pilatesStats.totalFree}
+              </span>
+            </div>
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Buscar aluno no Pilates..."
+                value={slotSearch}
+                onChange={(e) => setSlotSearch(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
+              />
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <th className="py-3.5 px-5 w-32">Horário</th>
+                    <th className="py-3.5 px-5">2ª e 4ª feira (4 vagas/horário)</th>
+                    <th className="py-3.5 px-5">3ª e 5ª feira (4 vagas/horário)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {pilatesTimes.map((time) => {
+                    const slot24 = vagasPilates.find((v) => v.time === time && v.days.includes('2ª'));
+                    const slot35 = vagasPilates.find((v) => v.time === time && v.days.includes('3ª'));
+                    const q = slotSearch.trim().toLowerCase();
+
+                    const renderPilatesColumn = (block?: PilatesVacancySlot) => {
+                      if (!block) return null;
+                      return (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] font-bold mb-1">
+                            <span className="text-slate-500">
+                              Ocupação: {block.occupied_count}/{block.max_capacity}
+                            </span>
+                            <span className={block.free_count === 0 ? 'text-rose-600' : 'text-emerald-600'}>
+                              {block.free_count === 0 ? 'Lotado' : `${block.free_count} vagas livres`}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            {block.slots.map((sl) => {
+                              const matches = q && sl.student_name && sl.student_name.toLowerCase().includes(q);
+                              return (
+                                <button
+                                  key={sl.slot_number}
+                                  type="button"
+                                  onClick={() =>
+                                    openSlotEditor(
+                                      'pilates',
+                                      block.id,
+                                      `Pilates ${block.time} (${block.days})`,
+                                      sl.slot_number,
+                                      sl.student_name
+                                    )
+                                  }
+                                  className={`px-3 py-2 rounded-xl text-[11px] text-left transition-all flex items-center justify-between gap-1.5 group cursor-pointer ${
+                                    matches
+                                      ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300'
+                                      : sl.student_name
+                                      ? 'bg-slate-50 hover:bg-acqua-50 text-slate-800 font-semibold border border-slate-200'
+                                      : 'bg-emerald-50/60 hover:bg-emerald-100 text-emerald-700 border border-dashed border-emerald-300'
+                                  }`}
+                                >
+                                  <span className="truncate">
+                                    <span className="font-mono text-[10px] text-slate-400 mr-1.5">#{sl.slot_number}</span>
+                                    {sl.student_name || 'Vaga livre'}
+                                  </span>
+                                  <Edit3 className="w-3 h-3 opacity-0 group-hover:opacity-60 shrink-0" />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    };
+
+                    return (
+                      <tr key={time} className="align-top hover:bg-slate-50/40">
+                        <td className="py-4 px-5">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-acqua-50 text-acqua-800 font-extrabold border border-acqua-100">
+                            <Clock className="w-3.5 h-3.5 text-acqua-600" />
+                            {time}
+                          </div>
+                        </td>
+                        <td className="py-4 px-5">{renderPilatesColumn(slot24)}</td>
+                        <td className="py-4 px-5">{renderPilatesColumn(slot35)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ABA 3: VISÃO EM CARDS DAS TURMAS */}
+      {activeTab === 'cards' && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <select
+              value={modalityFilter}
+              onChange={(e) => setModalityFilter(e.target.value)}
+              className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-acqua-500"
+            >
+              <option value="all">Todas as Modalidades</option>
+              <option value="Hidroginástica">Hidroginástica</option>
+              <option value="Pilates">Pilates</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {classes.map((c) => {
+              const occupancy = Math.round((c.enrolled_count / (c.max_capacity || 1)) * 100);
+              const isFull = c.enrolled_count >= c.max_capacity;
+
+              return (
+                <div
+                  key={c.id}
+                  className="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <Badge variant="aqua" className="text-[10px]">
+                        {c.modality}
+                      </Badge>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          isFull
+                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}
+                      >
+                        {isFull ? 'Lotada' : `${c.max_capacity - c.enrolled_count} vagas restantes`}
+                      </span>
+                    </div>
+
+                    <h3 className="text-sm font-bold text-slate-900 leading-snug mb-3">{c.title}</h3>
+
+                    <div className="space-y-2 text-xs text-slate-500 mb-4">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        <span>
+                          {c.start_time} - {c.end_time} ({c.days_of_week})
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="font-medium text-slate-700">{c.location}</span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Users className="w-3.5 h-3.5 text-slate-400" />
+                        <span>
+                          Instrutor: <strong>{c.instructor_name}</strong>
+                        </span>
+                      </div>
+                    </div>
+
+                    {c.sheet_occupants && c.sheet_occupants.length > 0 && (
+                      <div className="mb-4 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div className="text-[10px] font-bold text-slate-400 uppercase mb-1">
+                          Alunos na grade ({c.sheet_occupants.length})
+                        </div>
+                        <div className="text-[11px] text-slate-600 line-clamp-2">
+                          {c.sheet_occupants.join(', ')}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="mb-4">
+                      <div className="flex items-center justify-between text-[11px] mb-1.5 text-slate-600 font-medium">
+                        <span>Ocupação de Pico</span>
+                        <span className="font-bold text-acqua-600">
+                          {c.enrolled_count}/{c.max_capacity} ({occupancy}%)
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            occupancy > 85 ? 'bg-amber-500' : 'bg-acqua-600'
+                          }`}
+                          style={{ width: `${Math.min(100, occupancy)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => setSelectedClass(c)}
+                      className="w-full py-2 rounded-xl bg-slate-50 hover:bg-acqua-50 text-slate-700 hover:text-acqua-700 font-bold text-xs border border-slate-200/80 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <UserCheck className="w-3.5 h-3.5" />
+                      Matricular Aluno nesta Turma
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Matrícula na Turma */}
+      {selectedClass && (
+        <Modal
+          isOpen={true}
+          onClose={() => setSelectedClass(null)}
+          title={`Adicionar Aluno - ${selectedClass.title}`}
+          subtitle={`${selectedClass.days_of_week} às ${selectedClass.start_time} | ${selectedClass.location}`}
+        >
+          <div className="space-y-4 text-xs">
+            <div>
+              <label className="block text-slate-600 font-semibold mb-1">Selecione o Aluno</label>
+              <select
+                value={studentToEnroll}
+                onChange={(e) => setStudentToEnroll(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
+              >
+                <option value="">-- Escolha um aluno ativo --</option>
+                {students
+                  .filter((s) => s.status === 'active')
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      #{s.registration_number} {s.name} ({s.modality})
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-500">
+              Vagas disponíveis: <strong>{Math.max(0, selectedClass.max_capacity - selectedClass.enrolled_count)}</strong>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedClass(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleEnroll}
+                disabled={!studentToEnroll}
+                className="px-5 py-2 rounded-xl bg-acqua-600 hover:bg-acqua-700 disabled:opacity-50 text-white font-bold"
+              >
+                Confirmar Inscrição
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modal de Edição de Vaga (Hidro ou Pilates) */}
+      {editingSlot && (
+        <Modal
+          isOpen={true}
+          onClose={() => setEditingSlot(null)}
+          title={`Vaga #${editingSlot.slotNumber} — ${editingSlot.title}`}
+          subtitle={editingSlot.day ? `Dia: ${editingSlot.day}` : 'Turma de Pilates'}
+        >
+          <form onSubmit={handleSaveSlot} className="space-y-4 text-xs">
+            <div>
+              <label className="block text-slate-600 font-semibold mb-1">
+                Nome do Aluno na Vaga (deixe vazio para liberar a vaga)
+              </label>
+              <input
+                type="text"
+                value={slotNameInput}
+                onChange={(e) => setSlotNameInput(e.target.value)}
+                placeholder="Digite o nome ou deixe em branco para vaga livre"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
+                autoFocus
+              />
+            </div>
+
+            <div className="pt-2 flex items-center justify-between gap-2">
+              {editingSlot.currentName ? (
+                <button
+                  type="button"
+                  onClick={() => setSlotNameInput('')}
+                  className="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold hover:bg-rose-100 cursor-pointer"
+                >
+                  Liberar Vaga
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Posição livre
+                </span>
+              )}
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingSlot(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingSlot}
+                  className="px-5 py-2 rounded-xl bg-acqua-600 hover:bg-acqua-700 text-white font-bold cursor-pointer"
+                >
+                  {savingSlot ? 'Salvando...' : 'Salvar Vaga'}
+                </button>
+              </div>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+};
