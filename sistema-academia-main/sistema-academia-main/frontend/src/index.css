@@ -3,23 +3,67 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: light;
+    --scroll-track: #f1f5f9;
+    --scroll-thumb: #cbd5e1;
+    --scroll-hover: #94a3b8;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: rgb(var(--surface-950));
+    --scroll-track: #101720;
+    --scroll-thumb: #3a4e63;
+    --scroll-hover: #60768d;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
+
+  /* Controls without a background utility need an opaque surface too. */
+  :where(html.dark) :is(input:not(:where([type="checkbox"], [type="radio"], [type="file"])), select, textarea, option) {
+    background-color: rgb(var(--surface-950));
+    color: rgb(var(--ink-900));
+  }
+
+  :where(html.dark) :is(input, textarea)::placeholder {
+    color: rgb(var(--ink-400));
+  }
+
+  :where(html.dark) :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scroll-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scroll-hover);
+  }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Keep both tones of the icon set visible on dark panels and solid buttons. */
+html.dark :is(button, a, [role="button"], .text-white, svg) {
+  --acqua-duo-detail: currentColor;
+  --acqua-duo-body: currentColor;
+  --acqua-duo-body-opacity: .6;
 }
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
+
+html.dark button.bg-slate-900 {
+  background-color: #385472;
+  border-color: #526e8c;
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+html.dark button.bg-slate-900:hover {
+  background-color: #446482;
 }

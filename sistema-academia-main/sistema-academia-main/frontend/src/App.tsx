@@ -1,8 +1,8 @@
 import React, { lazy, Suspense, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Navbar } from './components/layout/Navbar';
-import { WavesIcon as Waves } from './components/icons/src';
 
 const Dashboard = lazy(() => import('./pages/Dashboard').then(({ Dashboard }) => ({ default: Dashboard })));
 const Students = lazy(() => import('./pages/Students').then(({ Students }) => ({ default: Students })));
@@ -27,11 +27,18 @@ export const AppContent: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-acqua-600 via-acqua-500 to-vital-400 flex items-center justify-center text-white shadow-lg animate-pulse">
-          <Waves className="w-6 h-6" />
-        </div>
-        <p className="text-xs font-semibold text-slate-500">Carregando Acqua Planet...</p>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center gap-4">
+        <img
+          src="/logo-acqua-planet.png"
+          alt="Acqua Planet"
+          className="h-14 w-auto object-contain animate-pulse dark:hidden"
+        />
+        <img
+          src="/logo-acqua-planet-dark.png"
+          alt="Acqua Planet"
+          className="hidden h-14 w-auto object-contain animate-pulse dark:block"
+        />
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Carregando Acqua Planet...</p>
       </div>
     );
   }
@@ -68,7 +75,7 @@ export const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 flex">
+    <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 flex transition-colors">
       <Sidebar
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
@@ -101,9 +108,11 @@ export const AppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

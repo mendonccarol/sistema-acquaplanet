@@ -160,7 +160,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
       {/* Potencial de receita nas vagas livres */}
       {isAdmin && metrics && metrics.empty_slots > 0 && (
-        <div className="bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-white rounded-2xl p-4 sm:p-5 border border-emerald-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-white dark:from-emerald-950/45 dark:via-teal-950/35 dark:to-transparent rounded-2xl p-4 sm:p-5 border border-emerald-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-600/20">
               <TrendingUp className="w-5 h-5" />
@@ -170,7 +170,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 <span className="text-xs font-bold text-emerald-800">
                   Potencial nas vagas livres:
                 </span>
-                <span className="text-sm sm:text-base font-extrabold text-emerald-950">
+                <span className="text-sm sm:text-base font-extrabold text-emerald-950 dark:text-emerald-100">
                   + R${' '}
                   {metrics.potential_monthly_revenue.toLocaleString('pt-BR', {
                     minimumFractionDigits: 2,
@@ -191,7 +191,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('classes')}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm shadow-emerald-600/20 transition-all shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 text-white font-bold text-xs shadow-sm shadow-emerald-600/20 transition-all shrink-0 cursor-pointer"
           >
             Ver vagas livres
             <ArrowRight className="w-3.5 h-3.5" />
@@ -260,7 +260,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                       </div>
                       <div className="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
                         <div
-                          className="bg-acqua-600 h-full rounded-full transition-all duration-300"
+                          className="bg-acqua-600 dark:bg-acqua-400 h-full rounded-full transition-all duration-300"
                           style={{ width: `${Math.min(100, occupancyPercent)}%` }}
                         />
                       </div>

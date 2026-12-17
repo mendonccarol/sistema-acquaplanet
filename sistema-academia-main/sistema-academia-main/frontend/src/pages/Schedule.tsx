@@ -265,7 +265,7 @@ export const Schedule: React.FC = () => {
         <button
           type="button"
           onClick={() => toggleHidroCard(block.id)}
-          className="w-full text-left px-4 py-3.5 bg-gradient-to-r from-acqua-50/60 via-white to-white hover:from-acqua-50 transition-colors flex flex-col gap-2.5 cursor-pointer"
+          className="w-full text-left px-4 py-3.5 bg-gradient-to-r from-acqua-50/60 via-white to-white hover:from-acqua-50 dark:bg-none dark:hover:bg-slate-50 transition-colors flex flex-col gap-2.5 cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 min-w-0">

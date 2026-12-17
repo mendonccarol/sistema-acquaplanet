@@ -116,7 +116,7 @@ export const Birthdays: React.FC = () => {
 
       {/* Destaque Aniversariantes de Hoje */}
       {todaysBirthdays.length > 0 && (
-        <div className="p-5 rounded-3xl bg-gradient-to-r from-amber-50 via-rose-50 to-acqua-50 border border-amber-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-3xl bg-gradient-to-r from-amber-50 via-rose-50 to-acqua-50 dark:from-amber-950/40 dark:via-rose-950/30 dark:to-sky-950/40 border border-amber-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
               <Cake className="w-5 h-5" />

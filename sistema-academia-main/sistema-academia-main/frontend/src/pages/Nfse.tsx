@@ -719,7 +719,7 @@ export const Nfse: React.FC = () => {
           </div>
 
           {/* Status do Certificado e Recomendações */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-acqua-50/50 border border-acqua-100 space-y-3">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-acqua-50/50 dark:from-slate-900 dark:to-sky-950/40 border border-acqua-100 space-y-3">
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 text-acqua-600" />
               <h4 className="text-xs font-bold text-slate-900">Certificado digital ICP-Brasil</h4>
