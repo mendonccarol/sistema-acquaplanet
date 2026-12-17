@@ -70,6 +70,8 @@ CREATE TABLE IF NOT EXISTS nfse_items (
     -- Dados da NFS-e Autorizada
     nfse_number VARCHAR(50),
     nfse_key VARCHAR(50), -- Chave de acesso de 50 dígitos do SNNFSE
+    corvo_invoice_id TEXT,
+    corvo_status TEXT,
     verification_code VARCHAR(50),
     xml_dps TEXT,
     xml_nfse TEXT,

@@ -11,6 +11,8 @@ class Settings(BaseModel):
     HOST: str = os.getenv("HOST", "0.0.0.0")
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
     SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
+    CORVO_API_KEY: str = os.getenv("CORVO_API_KEY", "")
+    CORVO_BASE_URL: str = os.getenv("CORVO_BASE_URL", "https://api.corvo.tech")
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",

@@ -3,18 +3,7 @@ import { api } from '../services/api';
 import { GymClass, Student, HidroVacancyBlock, PilatesVacancySlot } from '../types';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
-import {
-  Clock,
-  MapPin,
-  Users,
-  Waves,
-  UserCheck,
-  Search,
-  Sparkles,
-  CalendarDays,
-  CheckCircle2,
-  Edit3
-} from 'lucide-react';
+import { ClockIcon as Clock, MapPinIcon as MapPin, UsersIcon as Users, WavesIcon as Waves, UserCheckIcon as UserCheck, SearchIcon as Search, SparklesIcon as Sparkles, CalendarDaysIcon as CalendarDays, CheckCircle2Icon as CheckCircle2, Edit3Icon as Edit3, ChevronDownIcon as ChevronDown, ChevronUpIcon as ChevronUp, ChevronsUpDownIcon as ChevronsUpDown } from '../components/icons/src';
 
 type ScheduleTab = 'hidro' | 'pilates' | 'cards';
 
@@ -165,20 +154,32 @@ export const Schedule: React.FC = () => {
     return Object.values(groups);
   }, [filteredHidro]);
 
-  // Resumos de vagas
+  // Resumos de vagas (pico real por horário/piscina, sem multiplicar o mesmo aluno por 2ª/4ª/6ª)
   const hidroStats = useMemo(() => {
-    let totalPositions = 0;
-    let totalOccupied = 0;
+    let peakCapacity = 0;
+    let peakOccupied = 0;
+    let weeklyPresences = 0;
+    const uniqueNames = new Set<string>();
+
     vagasHidro.forEach((b) => {
+      peakCapacity += Number(b.max_slots || 0);
+      peakOccupied += Number(b.peak_occupied || 0);
       b.days.forEach((d) => {
-        totalPositions += b.max_slots;
-        totalOccupied += b.occupied_by_day[d] || 0;
+        weeklyPresences += b.occupied_by_day[d] || 0;
+      });
+      b.slots.forEach((sl) => {
+        Object.values(sl.occupants || {}).forEach((nm) => {
+          if (nm && nm.trim()) uniqueNames.add(nm.trim().toLowerCase());
+        });
       });
     });
+
     return {
-      totalPositions,
-      totalOccupied,
-      totalFree: Math.max(0, totalPositions - totalOccupied)
+      peakCapacity,
+      peakOccupied,
+      peakFree: Math.max(0, peakCapacity - peakOccupied),
+      weeklyPresences,
+      uniqueNamesCount: uniqueNames.size,
     };
   }, [vagasHidro]);
 
@@ -196,87 +197,205 @@ export const Schedule: React.FC = () => {
     return Array.from(new Set(vagasPilates.map((b) => b.time))).sort();
   }, [vagasPilates]);
 
+  // Controle de cards expandidos (todos iniciam recolhidos para evitar scroll excessivo)
+  const [expandedHidroIds, setExpandedHidroIds] = useState<Record<string, boolean>>({});
+  const [expandedPilatesTimes, setExpandedPilatesTimes] = useState<Record<string, boolean>>({});
+
+  const toggleHidroCard = (blockId: string) => {
+    setExpandedHidroIds((prev) => ({ ...prev, [blockId]: !prev[blockId] }));
+  };
+
+  const togglePilatesTime = (time: string) => {
+    setExpandedPilatesTimes((prev) => ({ ...prev, [time]: !prev[time] }));
+  };
+
+  const allHidroExpanded =
+    filteredHidro.length > 0 && filteredHidro.every((b) => expandedHidroIds[b.id]);
+
+  const toggleAllHidro = () => {
+    if (allHidroExpanded) {
+      setExpandedHidroIds({});
+    } else {
+      const next: Record<string, boolean> = {};
+      filteredHidro.forEach((b) => {
+        next[b.id] = true;
+      });
+      setExpandedHidroIds(next);
+    }
+  };
+
+  const allPilatesExpanded =
+    pilatesTimes.length > 0 && pilatesTimes.every((t) => expandedPilatesTimes[t]);
+
+  const toggleAllPilates = () => {
+    if (allPilatesExpanded) {
+      setExpandedPilatesTimes({});
+    } else {
+      const next: Record<string, boolean> = {};
+      pilatesTimes.forEach((t) => {
+        next[t] = true;
+      });
+      setExpandedPilatesTimes(next);
+    }
+  };
+
   const renderHidroBlockCard = (block: HidroVacancyBlock) => {
     const q = slotSearch.trim().toLowerCase();
+    const isExpanded = Boolean(q) || Boolean(expandedHidroIds[block.id]);
+    const totalCapBlock = block.max_slots * Math.max(1, block.days.length);
+    const totalOccBlock = block.days.reduce(
+      (acc, d) => acc + Number(block.occupied_by_day[d] || 0),
+      0
+    );
+    const totalFreeBlock = Math.max(0, totalCapBlock - totalOccBlock);
+    const allDaysFull = totalFreeBlock === 0;
+    const someDayFull =
+      !allDaysFull && block.days.some((d) => (block.free_by_day[d] ?? 0) === 0);
+    const occPercent = Math.round((totalOccBlock / (totalCapBlock || 1)) * 100);
+
     return (
-      <div key={block.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
-        <div className="px-5 py-4 bg-gradient-to-r from-acqua-50/90 to-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <Badge variant="aqua" className="text-[10px]">{block.pool}</Badge>
+      <div
+        key={block.id}
+        className={`bg-white rounded-2xl border transition-all overflow-hidden flex flex-col ${
+          isExpanded
+            ? 'border-acqua-300 shadow-md shadow-acqua-600/5'
+            : 'border-slate-200/80 shadow-xs hover:border-acqua-300 hover:shadow-sm'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => toggleHidroCard(block.id)}
+          className="w-full text-left px-4 py-3.5 bg-gradient-to-r from-acqua-50/60 via-white to-white hover:from-acqua-50 transition-colors flex flex-col gap-2.5 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <Badge variant="aqua" className="text-[10px] shrink-0">
+                {block.pool}
+              </Badge>
               <span className="text-xs font-extrabold text-slate-900">{block.time}</span>
               <span className="text-[11px] font-semibold text-slate-500">({block.group})</span>
             </div>
-            {block.note && (
-              <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                Obs. planilha: {block.note}
-              </div>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {block.days.map((d) => {
-              const free = block.free_by_day[d] ?? 0;
-              return (
-                <span
-                  key={d}
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    free === 0
-                      ? 'bg-rose-50 text-rose-700 border-rose-200'
-                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  }`}
-                >
-                  {d.replace(' feira', '')}: {free} {free === 1 ? 'vaga' : 'vagas'}
-                </span>
-              );
-            })}
-          </div>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                <th className="py-2.5 px-3 text-center w-10">Nº</th>
-                {block.days.map((d) => (
-                  <th key={d} className="py-2.5 px-3">
-                    {d} ({block.occupied_by_day[d]}/{block.max_slots})
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {block.slots.map((sl) => (
-                <tr key={sl.slot_number} className="hover:bg-slate-50/70">
-                  <td className="py-1.5 px-3 text-center font-mono text-[11px] font-bold text-slate-400">
-                    {sl.slot_number}
-                  </td>
-                  {block.days.map((d) => {
-                    const occupant = sl.occupants[d];
-                    const matches = q && occupant && occupant.toLowerCase().includes(q);
-                    return (
-                      <td key={d} className="py-1 px-2">
-                        <button
-                          type="button"
-                          onClick={() => openSlotEditor('hidro', block.id, block.title, sl.slot_number, occupant, d)}
-                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-all flex items-center justify-between gap-1 group cursor-pointer ${
-                            matches
-                              ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300'
-                              : occupant
-                              ? 'bg-slate-50 hover:bg-acqua-50 text-slate-800 font-semibold border border-slate-200/70'
-                              : 'bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-700 border border-dashed border-emerald-300/80'
-                          }`}
-                        >
-                          <span className="truncate">{occupant || 'Vaga livre'}</span>
-                          <Edit3 className="w-3 h-3 opacity-0 group-hover:opacity-60 shrink-0" />
-                        </button>
-                      </td>
-                    );
-                  })}
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg border ${
+                  allDaysFull
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : someDayFull
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                }`}
+                title={`Ocupação combinada nos ${block.days.length} dias: ${totalOccBlock} de ${totalCapBlock} (${occPercent}%)`}
+              >
+                {allDaysFull
+                  ? `Lotado (${block.max_slots}/${block.max_slots})`
+                  : `${totalFreeBlock} vaga${totalFreeBlock === 1 ? '' : 's'} aberta${totalFreeBlock === 1 ? '' : 's'}`}
+              </span>
+              <span className="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center">
+                {isExpanded ? (
+                  <ChevronUp className="w-4 h-4" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" />
+                )}
+              </span>
+            </div>
+          </div>
+
+          {/* Barra real multi-dia + ocupação exata por dia */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {block.days.map((d) => {
+                const occ = block.occupied_by_day[d] ?? 0;
+                const free = block.free_by_day[d] ?? 0;
+                return (
+                  <span
+                    key={d}
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                      free === 0
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    }`}
+                  >
+                    {d.replace(' feira', '')}: {occ}/{block.max_slots}
+                    {free === 0 ? ' • lotado' : ` • ${free} livre${free === 1 ? '' : 's'}`}
+                  </span>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-[10px] font-bold text-slate-500">{occPercent}%</span>
+              <div className="w-24 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${
+                    allDaysFull
+                      ? 'bg-rose-500'
+                      : someDayFull || occPercent >= 80
+                      ? 'bg-amber-500'
+                      : 'bg-acqua-600'
+                  }`}
+                  style={{ width: `${Math.min(100, occPercent)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {block.note && (
+            <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 self-start">
+              Observação: {block.note}
+            </div>
+          )}
+        </button>
+
+        {isExpanded && (
+          <div className="overflow-x-auto border-t border-slate-100 animate-fade-in">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/60 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="py-2.5 px-3 text-center w-10">Nº</th>
+                  {block.days.map((d) => (
+                    <th key={d} className="py-2.5 px-3">
+                      {d} ({block.occupied_by_day[d]}/{block.max_slots})
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {block.slots.map((sl) => (
+                  <tr key={sl.slot_number} className="hover:bg-slate-50/70">
+                    <td className="py-1.5 px-3 text-center font-mono text-[11px] font-bold text-slate-400">
+                      {sl.slot_number}
+                    </td>
+                    {block.days.map((d) => {
+                      const occupant = sl.occupants[d];
+                      const matches = q && occupant && occupant.toLowerCase().includes(q);
+                      return (
+                        <td key={d} className="py-1 px-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openSlotEditor('hidro', block.id, block.title, sl.slot_number, occupant, d)
+                            }
+                            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] transition-all flex items-center justify-between gap-1 group cursor-pointer ${
+                              matches
+                                ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300'
+                                : occupant
+                                ? 'bg-slate-50 hover:bg-acqua-50 text-slate-800 font-semibold border border-slate-200/70'
+                                : 'bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-700 border border-dashed border-emerald-300/80'
+                            }`}
+                          >
+                            <span className="truncate">{occupant || 'Vaga livre'}</span>
+                            <Edit3 className="w-3 h-3 opacity-0 group-hover:opacity-60 shrink-0" />
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     );
   };
@@ -286,10 +405,7 @@ export const Schedule: React.FC = () => {
       {/* Topo + Sub-abas */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Grade de Turmas & Mapa de Vagas</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Dados sincronizados das abas <strong>vagas hidro</strong> e <strong>vagas pilates</strong> da planilha
-          </p>
+          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Turmas e piscinas</h2>
         </div>
 
         {/* Sub-abas */}
@@ -338,15 +454,26 @@ export const Schedule: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-3 py-1 rounded-xl bg-acqua-50 text-acqua-800 font-bold border border-acqua-100">
-                  Posições ocupadas (semana): {hidroStats.totalOccupied}
+                  Ocupação de pico: {hidroStats.peakOccupied}/{hidroStats.peakCapacity}
                 </span>
                 <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                  Vagas livres (semana): {hidroStats.totalFree}
+                  Vagas livres: {hidroStats.peakFree}
                 </span>
-                <span className="text-[11px] text-slate-400">
-                  Clique em qualquer célula para preencher ou liberar uma vaga
+                <span
+                  className="px-3 py-1 rounded-xl bg-slate-100 text-slate-600 font-semibold border border-slate-200"
+                  title="Soma total de presenças na semana contando todos os dias de cada turma (2ª/4ª/6ª e 3ª/5ª)"
+                >
+                  {hidroStats.weeklyPresences} presenças/semana (2ª a 6ª)
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={toggleAllHidro}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] transition-colors cursor-pointer"
+              >
+                <ChevronsUpDown className="w-3.5 h-3.5" />
+                {allHidroExpanded ? 'Recolher todos' : 'Expandir todos'}
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -399,7 +526,7 @@ export const Schedule: React.FC = () => {
               <div className="flex items-center gap-2 px-1">
                 <Clock className="w-4 h-4 text-acqua-600" />
                 <h3 className="text-sm font-extrabold text-slate-800">
-                  Hidroginástica — {pair.time} ({pair.group})
+                  Hidroginástica, {pair.time} ({pair.group})
                 </h3>
               </div>
               <div className={`grid grid-cols-1 ${pair.janela && pair.porta ? 'xl:grid-cols-2' : ''} gap-5`}>
@@ -429,99 +556,164 @@ export const Schedule: React.FC = () => {
                 Vagas livres no Pilates: {pilatesStats.totalFree}
               </span>
             </div>
-            <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Buscar aluno no Pilates..."
-                value={slotSearch}
-                onChange={(e) => setSlotSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
-              />
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:w-64">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Buscar aluno no Pilates..."
+                  value={slotSearch}
+                  onChange={(e) => setSlotSearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={toggleAllPilates}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] shrink-0 transition-colors cursor-pointer"
+              >
+                <ChevronsUpDown className="w-3.5 h-3.5" />
+                {allPilatesExpanded ? 'Recolher' : 'Expandir'}
+              </button>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    <th className="py-3.5 px-5 w-32">Horário</th>
-                    <th className="py-3.5 px-5">2ª e 4ª feira (4 vagas/horário)</th>
-                    <th className="py-3.5 px-5">3ª e 5ª feira (4 vagas/horário)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {pilatesTimes.map((time) => {
-                    const slot24 = vagasPilates.find((v) => v.time === time && v.days.includes('2ª'));
-                    const slot35 = vagasPilates.find((v) => v.time === time && v.days.includes('3ª'));
-                    const q = slotSearch.trim().toLowerCase();
+          <div className="space-y-3">
+            {pilatesTimes.map((time) => {
+              const slot24 = vagasPilates.find((v) => v.time === time && v.days.includes('2ª'));
+              const slot35 = vagasPilates.find((v) => v.time === time && v.days.includes('3ª'));
+              const q = slotSearch.trim().toLowerCase();
+              const hasSearchMatch =
+                Boolean(q) &&
+                [...(slot24?.slots || []), ...(slot35?.slots || [])].some((sl) =>
+                  (sl.student_name || '').toLowerCase().includes(q)
+                );
+              if (q && !hasSearchMatch) return null;
 
-                    const renderPilatesColumn = (block?: PilatesVacancySlot) => {
-                      if (!block) return null;
-                      return (
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between text-[10px] font-bold mb-1">
-                            <span className="text-slate-500">
-                              Ocupação: {block.occupied_count}/{block.max_capacity}
-                            </span>
-                            <span className={block.free_count === 0 ? 'text-rose-600' : 'text-emerald-600'}>
-                              {block.free_count === 0 ? 'Lotado' : `${block.free_count} vagas livres`}
-                            </span>
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            {block.slots.map((sl) => {
-                              const matches = q && sl.student_name && sl.student_name.toLowerCase().includes(q);
-                              return (
-                                <button
-                                  key={sl.slot_number}
-                                  type="button"
-                                  onClick={() =>
-                                    openSlotEditor(
-                                      'pilates',
-                                      block.id,
-                                      `Pilates ${block.time} (${block.days})`,
-                                      sl.slot_number,
-                                      sl.student_name
-                                    )
-                                  }
-                                  className={`px-3 py-2 rounded-xl text-[11px] text-left transition-all flex items-center justify-between gap-1.5 group cursor-pointer ${
-                                    matches
-                                      ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300'
-                                      : sl.student_name
-                                      ? 'bg-slate-50 hover:bg-acqua-50 text-slate-800 font-semibold border border-slate-200'
-                                      : 'bg-emerald-50/60 hover:bg-emerald-100 text-emerald-700 border border-dashed border-emerald-300'
-                                  }`}
-                                >
-                                  <span className="truncate">
-                                    <span className="font-mono text-[10px] text-slate-400 mr-1.5">#{sl.slot_number}</span>
-                                    {sl.student_name || 'Vaga livre'}
-                                  </span>
-                                  <Edit3 className="w-3 h-3 opacity-0 group-hover:opacity-60 shrink-0" />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    };
+              const isExpanded = Boolean(q) || Boolean(expandedPilatesTimes[time]);
+              const totalOcc = (slot24?.occupied_count || 0) + (slot35?.occupied_count || 0);
+              const totalCap = (slot24?.max_capacity || 0) + (slot35?.max_capacity || 0);
+              const totalFree = Math.max(0, totalCap - totalOcc);
 
-                    return (
-                      <tr key={time} className="align-top hover:bg-slate-50/40">
-                        <td className="py-4 px-5">
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-acqua-50 text-acqua-800 font-extrabold border border-acqua-100">
-                            <Clock className="w-3.5 h-3.5 text-acqua-600" />
-                            {time}
-                          </div>
-                        </td>
-                        <td className="py-4 px-5">{renderPilatesColumn(slot24)}</td>
-                        <td className="py-4 px-5">{renderPilatesColumn(slot35)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+              const renderPilatesColumn = (block?: PilatesVacancySlot, label?: string) => {
+                if (!block) return null;
+                return (
+                  <div className="space-y-2 p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-slate-800">{label}</span>
+                      <span
+                        className={`text-[11px] px-2 py-0.5 rounded-full ${
+                          block.free_count === 0
+                            ? 'bg-rose-50 text-rose-700'
+                            : 'bg-emerald-50 text-emerald-700'
+                        }`}
+                      >
+                        {block.occupied_count}/{block.max_capacity} •{' '}
+                        {block.free_count === 0 ? 'Lotado' : `${block.free_count} livre(s)`}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      {block.slots.map((sl) => {
+                        const matches =
+                          q && sl.student_name && sl.student_name.toLowerCase().includes(q);
+                        return (
+                          <button
+                            key={sl.slot_number}
+                            type="button"
+                            onClick={() =>
+                              openSlotEditor(
+                                'pilates',
+                                block.id,
+                                `Pilates ${block.time} (${block.days})`,
+                                sl.slot_number,
+                                sl.student_name
+                              )
+                            }
+                            className={`px-3 py-2 rounded-xl text-[11px] text-left transition-all flex items-center justify-between gap-1.5 group cursor-pointer ${
+                              matches
+                                ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300'
+                                : sl.student_name
+                                ? 'bg-white hover:bg-acqua-50 text-slate-800 font-semibold border border-slate-200'
+                                : 'bg-emerald-50/60 hover:bg-emerald-100 text-emerald-700 border border-dashed border-emerald-300'
+                            }`}
+                          >
+                            <span className="truncate">
+                              <span className="font-mono text-[10px] text-slate-400 mr-1.5">
+                                #{sl.slot_number}
+                              </span>
+                              {sl.student_name || 'Vaga livre'}
+                            </span>
+                            <Edit3 className="w-3 h-3 opacity-0 group-hover:opacity-60 shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              };
+
+              return (
+                <div
+                  key={time}
+                  className={`bg-white rounded-2xl border transition-all overflow-hidden ${
+                    isExpanded
+                      ? 'border-acqua-300 shadow-md shadow-acqua-600/5'
+                      : 'border-slate-200/80 shadow-xs hover:border-acqua-300'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => togglePilatesTime(time)}
+                    className="w-full px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors cursor-pointer text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-acqua-50 text-acqua-800 font-extrabold text-xs border border-acqua-100">
+                        <Clock className="w-3.5 h-3.5 text-acqua-600" />
+                        {time}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        {slot24 && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
+                            2ª e 4ª: {slot24.occupied_count}/{slot24.max_capacity}
+                          </span>
+                        )}
+                        {slot35 && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
+                            3ª e 5ª: {slot35.occupied_count}/{slot35.max_capacity}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                          totalFree === 0
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }`}
+                      >
+                        {totalFree === 0 ? 'Lotado' : `${totalFree} vaga${totalFree === 1 ? '' : 's'} livre${totalFree === 1 ? '' : 's'}`}
+                      </span>
+                      <span className="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center">
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </span>
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="p-4 pt-2 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-4 animate-fade-in">
+                      {renderPilatesColumn(slot24, '2ª e 4ª feira')}
+                      {renderPilatesColumn(slot35, '3ª e 5ª feira')}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -543,8 +735,29 @@ export const Schedule: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {classes.map((c) => {
-              const occupancy = Math.round((c.enrolled_count / (c.max_capacity || 1)) * 100);
-              const isFull = c.enrolled_count >= c.max_capacity;
+              const linkedHidro = c.vacancy_ref
+                ? vagasHidro.find((b) => b.id === c.vacancy_ref)
+                : undefined;
+
+              let totalOcc = c.enrolled_count;
+              let totalCap = c.max_capacity || 1;
+              let allDaysFull = totalOcc >= totalCap;
+              let someDayFull = false;
+
+              if (linkedHidro) {
+                totalCap = linkedHidro.max_slots * Math.max(1, linkedHidro.days.length);
+                totalOcc = linkedHidro.days.reduce(
+                  (acc, d) => acc + Number(linkedHidro.occupied_by_day[d] || 0),
+                  0
+                );
+                allDaysFull = totalOcc >= totalCap;
+                someDayFull =
+                  !allDaysFull &&
+                  linkedHidro.days.some((d) => (linkedHidro.free_by_day[d] ?? 0) === 0);
+              }
+
+              const freeSpots = Math.max(0, totalCap - totalOcc);
+              const occupancy = Math.round((totalOcc / totalCap) * 100);
 
               return (
                 <div
@@ -557,13 +770,17 @@ export const Schedule: React.FC = () => {
                         {c.modality}
                       </Badge>
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          isFull
-                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                          allDaysFull
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : someDayFull
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         }`}
                       >
-                        {isFull ? 'Lotada' : `${c.max_capacity - c.enrolled_count} vagas restantes`}
+                        {allDaysFull
+                          ? 'Lotada'
+                          : `${freeSpots} vaga${freeSpots === 1 ? '' : 's'} aberta${freeSpots === 1 ? '' : 's'}`}
                       </span>
                     </div>
 
@@ -590,14 +807,24 @@ export const Schedule: React.FC = () => {
                       </div>
                     </div>
 
-                    {c.sheet_occupants && c.sheet_occupants.length > 0 && (
-                      <div className="mb-4 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <div className="text-[10px] font-bold text-slate-400 uppercase mb-1">
-                          Alunos na grade ({c.sheet_occupants.length})
-                        </div>
-                        <div className="text-[11px] text-slate-600 line-clamp-2">
-                          {c.sheet_occupants.join(', ')}
-                        </div>
+                    {linkedHidro && (
+                      <div className="flex flex-wrap gap-1.5 mb-4">
+                        {linkedHidro.days.map((d) => {
+                          const occ = linkedHidro.occupied_by_day[d] ?? 0;
+                          const free = linkedHidro.free_by_day[d] ?? 0;
+                          return (
+                            <span
+                              key={d}
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                free === 0
+                                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              }`}
+                            >
+                              {d.replace(' feira', '')}: {occ}/{linkedHidro.max_slots}
+                            </span>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -605,15 +832,19 @@ export const Schedule: React.FC = () => {
                   <div>
                     <div className="mb-4">
                       <div className="flex items-center justify-between text-[11px] mb-1.5 text-slate-600 font-medium">
-                        <span>Ocupação de Pico</span>
+                        <span>{linkedHidro ? 'Ocupação na Semana' : 'Ocupação da Turma'}</span>
                         <span className="font-bold text-acqua-600">
-                          {c.enrolled_count}/{c.max_capacity} ({occupancy}%)
+                          {totalOcc}/{totalCap} ({occupancy}%)
                         </span>
                       </div>
                       <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            occupancy > 85 ? 'bg-amber-500' : 'bg-acqua-600'
+                            allDaysFull
+                              ? 'bg-rose-500'
+                              : someDayFull || occupancy > 85
+                              ? 'bg-amber-500'
+                              : 'bg-acqua-600'
                           }`}
                           style={{ width: `${Math.min(100, occupancy)}%` }}
                         />
@@ -692,7 +923,7 @@ export const Schedule: React.FC = () => {
         <Modal
           isOpen={true}
           onClose={() => setEditingSlot(null)}
-          title={`Vaga #${editingSlot.slotNumber} — ${editingSlot.title}`}
+          title={`Vaga #${editingSlot.slotNumber}: ${editingSlot.title}`}
           subtitle={editingSlot.day ? `Dia: ${editingSlot.day}` : 'Turma de Pilates'}
         >
           <form onSubmit={handleSaveSlot} className="space-y-4 text-xs">

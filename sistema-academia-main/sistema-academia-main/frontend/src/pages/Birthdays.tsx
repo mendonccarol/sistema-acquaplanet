@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { api } from '../services/api';
 import { BirthdayRecord } from '../types';
 import { Badge } from '../components/ui/Badge';
-import { Cake, Search, Phone, Calendar, Sparkles } from 'lucide-react';
+import { CakeIcon as Cake, SearchIcon as Search, PhoneIcon as Phone, CalendarIcon as Calendar, SparklesIcon as Sparkles } from '../components/icons/src';
 
 const MONTHS = [
   { num: 1, short: 'Jan', label: 'Janeiro' },
@@ -97,12 +97,9 @@ export const Birthdays: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Aniversariantes</h2>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-acqua-100 text-acqua-800">
-              {allBirthdays.length} registros
+              {allBirthdays.length}
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Dados sincronizados da aba <strong>aniversarios</strong> da planilha, cruzados com ficha e telefone
-          </p>
         </div>
 
         <div className="relative w-full sm:w-72">
@@ -127,12 +124,12 @@ export const Birthdays: React.FC = () => {
             <div>
               <div className="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                Aniversariantes de Hoje ({String(currentDay).padStart(2, '0')}/{String(currentMonth).padStart(2, '0')})
+                Aniversariantes de hoje ({String(currentDay).padStart(2, '0')}/{String(currentMonth).padStart(2, '0')})
               </div>
               <div className="mt-1 flex flex-wrap gap-2">
                 {todaysBirthdays.map((b) => (
                   <span key={b.id} className="text-xs font-bold px-2.5 py-1 rounded-xl bg-white border border-amber-200 text-slate-800">
-                    🎂 {b.name} {b.ficha ? `(Ficha #${b.ficha})` : ''}
+                    {b.name} {b.ficha ? `(Ficha #${b.ficha})` : ''}
                   </span>
                 ))}
               </div>
@@ -235,7 +232,7 @@ export const Birthdays: React.FC = () => {
                     <td className="py-3.5 px-6 font-bold text-slate-900">
                       <div className="flex items-center gap-2">
                         <span>{b.name}</span>
-                        {isToday && <Badge variant="warning">Hoje! 🎂</Badge>}
+                        {isToday && <Badge variant="warning">Hoje</Badge>}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-slate-600">

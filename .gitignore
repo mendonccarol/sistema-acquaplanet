@@ -1,0 +1,22 @@
+# Arquivos locais sensíveis (dados reais de alunos / credenciais)
+*.local.sql
+.dev-data.json
+.env
+.env.*
+!.env.example
+
+# Node / Build
+node_modules/
+dist/
+.wrangler/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.icon-work/
+
+# OS / IDE
+.DS_Store
+Thumbs.db

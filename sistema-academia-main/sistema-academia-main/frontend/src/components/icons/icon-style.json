@@ -1,0 +1,60 @@
+{
+  "name": "duotone-filled",
+  "grid": 24,
+  "live": 20,
+  "paint": "fill",
+  "minBar": 1.8,
+  "prefix": "acqua-duo",
+  "radius": { "outer": 3, "inner": 1.2 },
+  "tones": {
+    "detail": { "fallbackOpacity": 1 },
+    "body": { "fallbackOpacity": 0.4 }
+  },
+  "palette": {
+    "light": {
+      "default": { "detail": "#64748B", "body": "#CBD5E1" },
+      "hover": { "detail": "#475569", "body": "#B6C2D1" },
+      "active": { "detail": "#0284C7", "body": "#BAE6FD" },
+      "disabled": { "detail": "#94A3B8", "body": "#E2E8F0" }
+    },
+    "dark": {
+      "default": { "detail": "#C0D0E0", "body": "#334155" },
+      "hover": { "detail": "#E2E8F0", "body": "#475569" },
+      "active": { "detail": "#7DD3FC", "body": "#075985" },
+      "disabled": { "detail": "#64748B", "body": "#1E293B" }
+    }
+  },
+  "illustration": {
+    "sizes": [48, 96],
+    "tones": {
+      "body": ["#E0F2FE", "#BAE6FD"],
+      "detail": ["#38BDF8", "#0284C7"],
+      "accent": ["#6EE7B7", "#059669"]
+    }
+  },
+  "sizes": [16, 20, 24, 48],
+  "darkMode": "class",
+  "darkSelector": [".dark", "[data-theme=\"dark\"]"],
+  "primaryCheck": true,
+  "context": {
+    "font": "'Plus Jakarta Sans', system-ui, sans-serif",
+    "radius": 12,
+    "brand": "#0284C7",
+    "onBrand": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "sidebar": "#FFFFFF",
+    "text": "#0F172A",
+    "border": "#E2E8F0",
+    "surfaceDark": "#0F172A",
+    "sidebarDark": "#111827",
+    "textDark": "#E2E8F0",
+    "borderDark": "#334155"
+  },
+  "rationale": [
+    { "decision": "duotone filled without outlines", "because": "the user selected the duotone-filled style", "source": "user instruction; generate-icons/references/styles/duotone-filled.md" },
+    { "decision": "Acqua blue active pair", "because": "the user selected #0284C7 and the existing theme uses Acqua 600", "source": "user instruction; frontend/tailwind.config.js:17" },
+    { "decision": "gray neutral pair and separate dark pair", "because": "the app is light today and the user asked for a dark palette for future use", "source": "scan report; user instruction" },
+    { "decision": "24 grid, 20 live area, 16/20/24 sizes", "because": "Lucide uses a 24 grid and the current interface uses icons mostly at 16-20px", "source": "scan report: icon size classes" },
+    { "decision": "Plus Jakarta Sans with 12px radius", "because": "the app's typography and common rounded-xl controls", "source": "frontend/src/index.css:7; frontend/src/components/layout/Sidebar.tsx" }
+  ]
+}

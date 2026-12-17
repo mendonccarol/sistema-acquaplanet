@@ -12,29 +12,10 @@ import {
 import { StatCard } from '../components/ui/StatCard';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
-import {
-  FileText,
-  ShieldCheck,
-  ShieldAlert,
-  Lock,
-  Plus,
-  Send,
-  CheckCircle2,
-  AlertTriangle,
-  RefreshCw,
-  Eye,
-  Edit2,
-  Calendar,
-  Building2,
-  AlertCircle,
-  Clock,
-  Layers,
-  FileCode,
-  CheckCheck
-} from 'lucide-react';
+import { FileTextIcon as FileText, ShieldCheckIcon as ShieldCheck, ShieldAlertIcon as ShieldAlert, LockIcon as Lock, PlusIcon as Plus, SendIcon as Send, CheckCircle2Icon as CheckCircle2, AlertTriangleIcon as AlertTriangle, RefreshCwIcon as RefreshCw, EyeIcon as Eye, Edit2Icon as Edit2, CalendarIcon as Calendar, Building2Icon as Building2, AlertCircleIcon as AlertCircle, ClockIcon as Clock, LayersIcon as Layers, FileCodeIcon as FileCode, CheckCheckIcon as CheckCheck } from '../components/icons/src';
 
 export const Nfse: React.FC = () => {
-  const { currentUser, isAdmin, profiles, switchUserById } = useAuth();
+  const { currentUser, isAdmin, signOut } = useAuth();
 
   // Estados principais
   const [activeTab, setActiveTab] = useState<'batches' | 'eligible' | 'config'>('batches');
@@ -80,7 +61,7 @@ export const Nfse: React.FC = () => {
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
   const loadData = async () => {
-    if (!isAdmin) return;
+    if (!isAdmin || !currentUser) return;
     setLoading(true);
     try {
       const [batchesRes, eligibleRes, configRes, certRes] = await Promise.all([
@@ -105,42 +86,31 @@ export const Nfse: React.FC = () => {
     loadData();
   }, [currentUser, selectedCompetence]);
 
+  if (!currentUser) return null;
+
   // Se o usuário não for administrador:
   if (!isAdmin) {
-    const adminProfiles = profiles.filter((p) => p.role === 'admin');
     return (
-      <div className="max-w-2xl mx-auto my-12 bg-white rounded-3xl p-8 border border-slate-100 shadow-xl text-center animate-fade-in">
+      <div className="max-w-xl mx-auto my-12 bg-white rounded-3xl p-8 border border-slate-100 shadow-xl text-center animate-fade-in">
         <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 border border-rose-100">
-          <Lock className="w-8 h-8 stroke-[2.2]" />
+          <Lock className="w-8 h-8 " />
         </div>
         <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
-          Acesso Restrito ao Módulo de NFS-e Nacional
+          Acesso restrito
         </h3>
         <p className="mt-2 text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
-          Você está visualizando o sistema como <strong>{currentUser.name}</strong> ({currentUser.specialty}).
-          A emissão fiscal, homologação de lotes e envio de DPS exigem perfil de <strong>Administrador</strong>.
+          Você entrou como {currentUser.name} ({currentUser.specialty || 'Professor'}). A emissão
+          de notas fiscais está disponível apenas para administradores.
         </p>
 
-        <div className="mt-8 p-5 rounded-2xl bg-slate-50 border border-slate-200/70 text-left">
-          <div className="text-xs font-bold text-slate-700 mb-3 flex items-center gap-1.5">
-            <ShieldAlert className="w-4 h-4 text-acqua-600" />
-            Alternar para um dos 2 Administradores para gerenciar as Notas Fiscais:
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {adminProfiles.map((adm) => (
-              <button
-                key={adm.id}
-                onClick={() => switchUserById(adm.id)}
-                className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-acqua-500 hover:shadow-md transition-all text-left"
-              >
-                <img src={adm.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover" />
-                <div>
-                  <div className="text-xs font-bold text-slate-900">{adm.name}</div>
-                  <div className="text-[10px] text-slate-400">{adm.specialty}</div>
-                </div>
-              </button>
-            ))}
-          </div>
+        <div className="mt-6 flex items-center justify-center">
+          <button
+            onClick={() => signOut()}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all cursor-pointer"
+          >
+            <ShieldAlert className="w-4 h-4" />
+            Sair para entrar com conta de Administrador
+          </button>
         </div>
       </div>
     );
@@ -218,7 +188,7 @@ export const Nfse: React.FC = () => {
   };
 
   const handleTransmitBatch = async (batchId: string) => {
-    if (!confirm('Deseja iniciar a transmissão das DPS aprovadas para a API oficial do Sistema Nacional da NFS-e?')) {
+    if (!confirm('Deseja enviar as notas do lote aprovado à API do Corvo no ambiente fiscal configurado?')) {
       return;
     }
     setTransmittingBatchId(batchId);
@@ -247,6 +217,15 @@ export const Nfse: React.FC = () => {
       loadData();
     } catch (err: any) {
       alert(err.message || 'Erro ao reconciliar item');
+    }
+  };
+
+  const handleDownloadCorvoDocument = async (itemId: string, format: 'pdf' | 'xml') => {
+    try {
+      const result = await api.getCorvoInvoiceDownloadUrl(itemId, format, currentUser.role);
+      window.open(result.url, '_blank', 'noopener,noreferrer');
+    } catch (err: any) {
+      alert(err.message || 'Erro ao obter documento da NFS-e');
     }
   };
 
@@ -319,34 +298,25 @@ export const Nfse: React.FC = () => {
       {/* Topo do Módulo */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-acqua-100 text-acqua-800 text-[11px] font-bold mb-1">
-            <FileText className="w-3.5 h-3.5" />
-            Sistema Nacional da NFS-e • Padrão DPS
-          </div>
           <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-            Automação de Emissão de Notas Fiscais
+            Notas fiscais (NFS-e)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            São Gonçalo - RJ (IBGE 3304904) • Simples Nacional • Código Tributação: 06.04.01
+            São Gonçalo, RJ • Simples Nacional • Código 06.04.01
           </p>
         </div>
 
-        {/* Badge do Certificado Digital & Ambiente */}
+        {/* Status do Certificado Digital */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center gap-2">
+          <div className="px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 flex items-center gap-2">
             <div
-              className={`w-2.5 h-2.5 rounded-full ${
-                certStatus?.configured ? 'bg-emerald-500' : 'bg-amber-400 animate-pulse'
+              className={`w-2 h-2 rounded-full ${
+                certStatus?.configured ? 'bg-emerald-500' : 'bg-slate-400'
               }`}
             />
-            <div className="text-left">
-              <div className="text-[10px] font-bold text-slate-800 leading-none">
-                {certStatus?.configured ? 'Certificado A1 Ativo' : 'Modo Seguro Homologação'}
-              </div>
-              <div className="text-[9px] text-slate-400 mt-0.5">
-                Produção Restrita (Sem valor fiscal)
-              </div>
-            </div>
+            <span className="text-xs font-semibold text-slate-700">
+              A1 gerenciado no Corvo
+            </span>
           </div>
         </div>
       </div>
@@ -389,8 +359,8 @@ export const Nfse: React.FC = () => {
             onChange={(e) => setSelectedCompetence(e.target.value)}
             className="text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-acqua-500"
           >
-            <option value="2026-10">Outubro / 2026 (Atual)</option>
-            <option value="2026-09">Setembro / 2026 (Homologado)</option>
+            <option value="2026-10">Outubro / 2026</option>
+            <option value="2026-09">Setembro / 2026</option>
             <option value="2026-08">Agosto / 2026</option>
             <option value="2026-11">Novembro / 2026</option>
           </select>
@@ -434,30 +404,30 @@ export const Nfse: React.FC = () => {
       {/* Grid de KPIs Fiscais */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Alunos Elegíveis no Mês"
+          title="Alunos elegíveis"
           value={totalEligible.toString()}
           subtitle={`Total a faturar: R$ ${eligibleAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
           icon={Layers}
           colorScheme="teal"
         />
         <StatCard
-          title="Lotes em Revisão"
+          title="Lotes em revisão"
           value={inReviewBatchesCount.toString()}
-          subtitle="Aguardando validação manual"
+          subtitle="Aguardando aprovação"
           icon={Clock}
           colorScheme="amber"
         />
         <StatCard
-          title="Lotes Aprovados"
+          title="Lotes aprovados"
           value={approvedBatchesCount.toString()}
-          subtitle="Prontos para transmissão"
+          subtitle="Prontos para envio"
           icon={CheckCheck}
           colorScheme="blue"
         />
         <StatCard
-          title="Notas Emitidas (Homologadas)"
+          title="Notas emitidas"
           value={issuedItemsCount.toString()}
-          subtitle="Transmitidas com sucesso"
+          subtitle="Enviadas"
           icon={CheckCircle2}
           colorScheme="green"
         />
@@ -470,9 +440,9 @@ export const Nfse: React.FC = () => {
         <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">Lotes de Declarações de Serviço (DPS)</h3>
+              <h3 className="text-sm font-extrabold text-slate-900">Lotes de emissão</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Revise cuidadosamente os dados cadastrais e valores antes de qualquer aprovação.
+                Confira dados e valores antes de aprovar.
               </p>
             </div>
             <button
@@ -576,7 +546,7 @@ export const Nfse: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-extrabold text-slate-900">
-                Alunos Elegíveis para Emissão — Competência {selectedCompetence}
+                Alunos elegíveis ({selectedCompetence})
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
                 Selecione os clientes para criar um novo lote em rascunho com snapshot dos dados cadastrais.
@@ -704,10 +674,10 @@ export const Nfse: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-extrabold text-slate-900">
-                Parâmetros Fiscais da Academia — São Gonçalo / RJ
+                Dados fiscais da academia (São Gonçalo, RJ)
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Configurações da empresa emissora conforme a Tabela Nacional de Tributação e Sefin Nacional.
+                Cadastro da empresa emissora na Sefin Nacional.
               </p>
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
@@ -738,7 +708,7 @@ export const Nfse: React.FC = () => {
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Código de Tributação</span>
               <div className="font-extrabold text-acqua-700 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-acqua-600" />
-                {companyConfig.default_ctribnac} — Natação, Ginástica e Atividades Físicas
+                {companyConfig.default_ctribnac} (Natação, ginástica e atividades físicas)
               </div>
             </div>
 
@@ -752,11 +722,10 @@ export const Nfse: React.FC = () => {
           <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-acqua-50/50 border border-acqua-100 space-y-3">
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 text-acqua-600" />
-              <h4 className="text-xs font-bold text-slate-900">Diretrizes de Autenticação e Certificado Digital ICP-Brasil</h4>
+              <h4 className="text-xs font-bold text-slate-900">Certificado digital ICP-Brasil</h4>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              O Sistema Nacional da NFS-e exige conexão com <strong>mTLS</strong> e assinatura digital da DPS via certificado digital padrão ICP-Brasil (tipo A1 em arquivo PKCS#12 <code>.pfx</code>).
-              Enquanto o responsável pela empresa não disponibilizar o arquivo seguro no servidor, a emissão opera em <strong>Modo Seguro Homologação</strong>, permitindo validar o fluxo completo sem risco tributário ou fiscal.
+              Cadastre a empresa com este CNPJ e um certificado A1 válido no workspace Corvo, no ambiente correspondente à chave usada. O AcquaPlanet não armazena o certificado; a emissão em teste também exige A1 ativo no Corvo.
             </p>
           </div>
         </div>
@@ -769,7 +738,7 @@ export const Nfse: React.FC = () => {
         <Modal
           isOpen={!!viewingBatch}
           onClose={() => setViewingBatch(null)}
-          title={`Revisão Detalhada: Lote ${viewingBatch.batch_number}`}
+          title={`Lote ${viewingBatch.batch_number}`}
         >
           <div className="space-y-5">
             {/* Resumo do Lote */}
@@ -869,13 +838,29 @@ export const Nfse: React.FC = () => {
                             </button>
                           )}
 
-                          {item.status === 'to_confirm' && (
+                          {(item.status === 'to_confirm' || item.status === 'processing') && (
                             <button
                               onClick={() => handleReconcileItem(item.id)}
                               className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white font-bold text-[10px]"
                             >
-                              Reconciliar
+                              Consultar
                             </button>
+                          )}
+                          {item.status === 'issued' && item.corvo_invoice_id && (
+                            <>
+                              <button
+                                onClick={() => handleDownloadCorvoDocument(item.id, 'pdf')}
+                                className="px-2 py-1 rounded border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-[10px]"
+                              >
+                                PDF
+                              </button>
+                              <button
+                                onClick={() => handleDownloadCorvoDocument(item.id, 'xml')}
+                                className="px-2 py-1 rounded border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-[10px]"
+                              >
+                                XML NFS-e
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
@@ -930,7 +915,7 @@ export const Nfse: React.FC = () => {
         <Modal
           isOpen={!!approvingBatch}
           onClose={() => setApprovingBatch(null)}
-          title={`Aprovação Formal: Lote ${approvingBatch.batch_number}`}
+          title={`Aprovar lote ${approvingBatch.batch_number}`}
         >
           <div className="space-y-4 text-xs">
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3">
@@ -999,7 +984,7 @@ export const Nfse: React.FC = () => {
         <Modal
           isOpen={!!editingItem}
           onClose={() => setEditingItem(null)}
-          title={`Retificar Item: ${editingItem.student_name}`}
+          title={`Editar item: ${editingItem.student_name}`}
         >
           <form onSubmit={handleSaveEditItem} className="space-y-4 text-xs">
             <div>

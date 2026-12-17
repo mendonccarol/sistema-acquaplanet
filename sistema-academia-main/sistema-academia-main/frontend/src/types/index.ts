@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'teacher';
+export type UserRole = 'admin';
 
 export interface UserProfile {
   id: string;
@@ -200,17 +200,32 @@ export interface CheckInRecord {
 
 export interface DashboardMetrics {
   total_students: number;
+  unique_students: number;
+  multi_modality_students: number;
   active_students: number;
   overdue_students: number;
+  suspended_students: number;
+  hidro_count: number;
+  pilates_count: number;
   classes_count: number;
   checkins_today: number;
   occupancy_rate: number;
+  total_occupied_slots: number;
+  total_capacity_slots: number;
+  empty_slots: number;
+  hidro_free_slots: number;
+  pilates_free_slots: number;
+  min_monthly_fee: number;
+  potential_monthly_revenue: number;
+  payments_paid_count: number;
+  payments_pending_count: number;
   is_admin: boolean;
   financial?: {
     monthly_income: number;
     pending_income: number;
     monthly_expenses: number;
     net_balance: number;
+    payments_received_total: number;
   } | null;
 }
 
@@ -297,6 +312,8 @@ export interface NfseItem {
   status: NfseItemStatus;
   nfse_number?: string | null;
   nfse_key?: string | null;
+  corvo_invoice_id?: string | null;
+  corvo_status?: string | null;
   verification_code?: string | null;
   xml_dps?: string | null;
   error_message?: string | null;

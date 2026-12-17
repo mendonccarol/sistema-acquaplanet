@@ -1,49 +1,74 @@
-import React, { useState } from 'react';
-import { AuthProvider } from './context/AuthContext';
+import React, { lazy, Suspense, useState } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Navbar } from './components/layout/Navbar';
-import { Dashboard } from './pages/Dashboard';
-import { Students } from './pages/Students';
-import { Financial } from './pages/Financial';
-import { Schedule } from './pages/Schedule';
-import { Workouts } from './pages/Workouts';
-import { CheckIn } from './pages/CheckIn';
-import { Nfse } from './pages/Nfse';
-import { Birthdays } from './pages/Birthdays';
-import { Payments } from './pages/Payments';
+import { WavesIcon as Waves } from './components/icons/src';
+
+const Dashboard = lazy(() => import('./pages/Dashboard').then(({ Dashboard }) => ({ default: Dashboard })));
+const Students = lazy(() => import('./pages/Students').then(({ Students }) => ({ default: Students })));
+const Financial = lazy(() => import('./pages/Financial').then(({ Financial }) => ({ default: Financial })));
+const Schedule = lazy(() => import('./pages/Schedule').then(({ Schedule }) => ({ default: Schedule })));
+const Workouts = lazy(() => import('./pages/Workouts').then(({ Workouts }) => ({ default: Workouts })));
+const Nfse = lazy(() => import('./pages/Nfse').then(({ Nfse }) => ({ default: Nfse })));
+const Birthdays = lazy(() => import('./pages/Birthdays').then(({ Birthdays }) => ({ default: Birthdays })));
+const Payments = lazy(() => import('./pages/Payments').then(({ Payments }) => ({ default: Payments })));
+const Login = lazy(() => import('./pages/Login').then(({ Login }) => ({ default: Login })));
+
+const PageLoading: React.FC = () => (
+  <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Carregando tela">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-acqua-200 border-t-acqua-600" />
+  </div>
+);
 
 export const AppContent: React.FC = () => {
+  const { currentUser, loading } = useAuth();
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-acqua-600 via-acqua-500 to-vital-400 flex items-center justify-center text-white shadow-lg animate-pulse">
+          <Waves className="w-6 h-6" />
+        </div>
+        <p className="text-xs font-semibold text-slate-500">Carregando Acqua Planet...</p>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <Suspense fallback={<PageLoading />}>
+        <Login />
+      </Suspense>
+    );
+  }
 
   const getPageTitle = () => {
     switch (currentTab) {
       case 'dashboard':
-        return 'Visão Geral do Sistema';
+        return 'Início';
       case 'students':
-        return 'Alunos & Matrículas';
+        return 'Alunos';
       case 'payments':
-        return 'Controle de Pagamentos & Mensalidades';
+        return 'Pagamentos';
       case 'financial':
-        return 'Controle Financeiro & Fluxo de Caixa';
+        return 'Financeiro';
       case 'classes':
-        return 'Grade de Turmas & Piscinas';
+        return 'Turmas e piscinas';
       case 'birthdays':
-        return 'Aniversariantes da Academia';
+        return 'Aniversariantes';
       case 'workouts':
-        return 'Fichas de Treino & Natação';
-      case 'checkin':
-        return 'Terminal de Catraca & Recepção';
+        return 'Treinos';
       case 'nfse':
-        return 'Notas Fiscais de Serviço (NFS-e Nacional)';
+        return 'Notas fiscais';
       default:
         return 'Acqua Planet';
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
-      {/* Sidebar de Navegação */}
+    <div className="min-h-screen bg-slate-50/70 flex">
       <Sidebar
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
@@ -51,23 +76,23 @@ export const AppContent: React.FC = () => {
         setIsOpen={setSidebarOpen}
       />
 
-      {/* Área de Conteúdo Principal */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-60">
         <Navbar
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           pageTitle={getPageTitle()}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {currentTab === 'dashboard' && <Dashboard onNavigate={(tab) => setCurrentTab(tab)} />}
-          {currentTab === 'students' && <Students />}
-          {currentTab === 'payments' && <Payments />}
-          {currentTab === 'financial' && <Financial />}
-          {currentTab === 'classes' && <Schedule />}
-          {currentTab === 'birthdays' && <Birthdays />}
-          {currentTab === 'workouts' && <Workouts />}
-          {currentTab === 'checkin' && <CheckIn />}
-          {currentTab === 'nfse' && <Nfse />}
+          <Suspense fallback={<PageLoading />}>
+            {currentTab === 'dashboard' && <Dashboard onNavigate={(tab) => setCurrentTab(tab)} />}
+            {currentTab === 'students' && <Students />}
+            {currentTab === 'payments' && <Payments />}
+            {currentTab === 'financial' && <Financial />}
+            {currentTab === 'classes' && <Schedule />}
+            {currentTab === 'birthdays' && <Birthdays />}
+            {currentTab === 'workouts' && <Workouts />}
+            {currentTab === 'nfse' && <Nfse />}
+          </Suspense>
         </main>
       </div>
     </div>

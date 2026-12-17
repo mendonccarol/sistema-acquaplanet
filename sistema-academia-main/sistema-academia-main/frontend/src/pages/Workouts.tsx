@@ -4,17 +4,7 @@ import { api } from '../services/api';
 import { Workout, Student, ExerciseItem } from '../types';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
-import {
-  Activity,
-  Plus,
-  Trash2,
-  User,
-  Waves,
-  Dumbbell,
-  Clock,
-  Sparkles,
-  FileText
-} from 'lucide-react';
+import { ActivityIcon as Activity, PlusIcon as Plus, Trash2Icon as Trash2, UserIcon as User, WavesIcon as Waves, DumbbellIcon as Dumbbell, ClockIcon as Clock, SparklesIcon as Sparkles, FileTextIcon as FileText } from '../components/icons/src';
 
 export const Workouts: React.FC = () => {
   const { currentUser } = useAuth();
@@ -66,7 +56,7 @@ export const Workouts: React.FC = () => {
 
   const handleCreateWorkout = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedStudentId || !title) return;
+    if (!selectedStudentId || !title || !currentUser) return;
 
     try {
       await api.createWorkout({
@@ -86,23 +76,22 @@ export const Workouts: React.FC = () => {
     }
   };
 
+  if (!currentUser) return null;
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Topo */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Fichas de Treino & Natação</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Prescrição pedagógica de natação, musculação, ciclismo e pilates
-          </p>
+          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Fichas de treino</h2>
         </div>
 
         <button
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-acqua-600 hover:bg-acqua-700 text-white font-bold text-xs shadow-sm shadow-acqua-600/20 transition-all self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-acqua-600 hover:bg-acqua-700 text-white font-bold text-xs shadow-sm shadow-acqua-600/20 transition-all self-start sm:self-auto cursor-pointer"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          Prescrever Nova Ficha
+          <Plus className="w-4 h-4 " />
+          Nova ficha
         </button>
       </div>
 
@@ -166,21 +155,21 @@ export const Workouts: React.FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Prescrever Ficha de Treino / Natação"
-        subtitle={`Prescrito por ${currentUser.name} (${currentUser.specialty})`}
+        title="Nova ficha de treino"
+        subtitle={`Responsável: ${currentUser.name}`}
         maxWidth="xl"
       >
         <form onSubmit={handleCreateWorkout} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-600 font-semibold mb-1">Selecione o Aluno</label>
+              <label className="block text-slate-600 font-semibold mb-1">Aluno</label>
               <select
                 required
                 value={selectedStudentId}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
               >
-                <option value="">-- Escolha o aluno --</option>
+                <option value="">Selecione um aluno</option>
                 {students.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} - CPF: {s.cpf}

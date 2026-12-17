@@ -1,27 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { api } from '../services/api';
+import { api, computeUniqueStudentStats } from '../services/api';
 import { Student, AnnualPaymentRecord, KwColumn } from '../types';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
 import { StatCard } from '../components/ui/StatCard';
-import {
-  CheckCircle2,
-  AlertOctagon,
-  Clock,
-  Search,
-  Plus,
-  Zap,
-  Table2,
-  ListChecks,
-  Calendar,
-  CreditCard,
-  Trash2,
-  Edit3,
-  Ban,
-  Minus,
-  Check,
-  Lock
-} from 'lucide-react';
+import { CheckCircle2Icon as CheckCircle2, AlertOctagonIcon as AlertOctagon, ClockIcon as Clock, SearchIcon as Search, PlusIcon as Plus, ZapIcon as Zap, Table2Icon as Table2, ListChecksIcon as ListChecks, CalendarIcon as Calendar, CreditCardIcon as CreditCard, Trash2Icon as Trash2, Edit3Icon as Edit3, BanIcon as Ban, MinusIcon as Minus, CheckIcon as Check, LockIcon as Lock } from '../components/icons/src';
 
 const MONTHS = [
   { num: 1, short: 'JAN', label: 'Janeiro' },
@@ -76,8 +59,17 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
 
   // Filtros
   const [statusFilter, setStatusFilter] = useState<'all' | 'missing' | 'overdue' | 'upcoming' | 'paid' | 'locked'>('all');
+  const [kwStatusFilter, setKwStatusFilter] = useState<'all' | 'paid_dec' | 'missing_dec' | 'locked'>('all');
   const [modalityFilter, setModalityFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3500);
+  };
 
   // Modal Individual
   const [isSingleOpen, setIsSingleOpen] = useState(false);
@@ -275,6 +267,14 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
           (st.notes && st.notes.toLowerCase().includes(q));
         if (!hit) return false;
       }
+      if (viewMode === 'kw' && kwStatusFilter !== 'all') {
+        const decRec = kwIndex[st.id]?.['2026-12'];
+        const isLocked = decRec?.status === 'Trancado' || st.status === 'suspended';
+        const isPaid = decRec?.status === 'Pago';
+        if (kwStatusFilter === 'paid_dec' && !isPaid) return false;
+        if (kwStatusFilter === 'locked' && !isLocked) return false;
+        if (kwStatusFilter === 'missing_dec' && (isPaid || isLocked)) return false;
+      }
       if (viewMode === 'monthly' && statusFilter !== 'all') {
         const cls = classifyStudentForMonth(st);
         if (statusFilter === 'paid' && cls.kind !== 'paid') return false;
@@ -285,7 +285,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       }
       return true;
     });
-  }, [students, modalityFilter, search, viewMode, statusFilter, paymentIndex, selectedMonth, selectedYear]);
+  }, [students, modalityFilter, search, viewMode, statusFilter, kwStatusFilter, paymentIndex, kwIndex, selectedMonth, selectedYear]);
 
   const openSingleModal = (
     st?: Student,
@@ -353,6 +353,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
           notes: `Check rápido em ${formatDateBR(todayIso)}`
         });
         await loadData(selectedYear);
+        showToast(`Pagamento de ${st.name} confirmado.`);
       } catch (err: any) {
         alert(err.message || 'Erro ao dar check');
       }
@@ -394,7 +395,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       amount_paid: targetStudent?.monthly_fee ?? 160,
       payment_method: targetStudent?.notes?.toLowerCase().includes('pix') ? 'PIX' : 'Dinheiro',
       status: 'Pago',
-      notes: 'Lançamento rápido de histórico'
+      notes: 'Pagamento em lote'
     });
     setIsBatchOpen(true);
   };
@@ -437,6 +438,12 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       await api.saveAnnualPayment(payload);
       setIsSingleOpen(false);
       await loadData(selectedYear);
+      const stName = students.find((s) => s.id === singleForm.student_id)?.name || 'Aluno';
+      showToast(
+        payload.status === 'Pago'
+          ? `Pagamento de ${stName} registrado.`
+          : `Status de ${stName} atualizado para ${payload.status}.`
+      );
     } catch (err: any) {
       alert(err.message || 'Erro ao salvar');
     } finally {
@@ -497,6 +504,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       } else {
         await loadData(selectedYear);
       }
+      showToast(`${batchForm.months.length} mês(es) registrados.`);
     } catch (err: any) {
       alert(err.message || 'Erro no lançamento em lote');
     } finally {
@@ -511,6 +519,25 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
         ? prev.months.filter((x) => x !== m)
         : [...prev.months, m].sort((a, b) => a - b)
     }));
+  };
+
+  const handleQuickPayMonth = async (st: Student) => {
+    try {
+      await api.saveAnnualPayment({
+        student_id: st.id,
+        month_ref: selectedMonth,
+        year_ref: selectedYear,
+        payment_date: todayIso,
+        amount_paid: st.monthly_fee || 160,
+        payment_method: st.notes?.toLowerCase().includes('pix') ? 'PIX' : 'Dinheiro',
+        status: 'Pago',
+        notes: `Confirmado em ${formatDateBR(todayIso)}`,
+      });
+      await loadData(selectedYear);
+      showToast(`Pagamento de ${st.name} (${monthObj.short}/${selectedYear}) confirmado.`);
+    } catch (err: any) {
+      alert(err.message || 'Erro ao confirmar pagamento');
+    }
   };
 
   const monthObj = MONTHS.find((m) => m.num === selectedMonth) || MONTHS[11];
@@ -532,36 +559,36 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
         onClick={() => handleGridCellClick(st, yearRef, monthRef, rec)}
         title={
           isLocked
-            ? `${st.name} — ${colLabel}: TRANCADO (${rec?.notes || 'Mensalidade trancada'}). Clique para editar ou destrancar.`
+            ? `${st.name} (${colLabel}): trancado. Clique para editar ou destrancar.`
             : rec
-            ? `${st.name} — ${colLabel}: ${rec.status} em ${formatDateBR(rec.payment_date)} | R$ ${rec.amount_paid.toFixed(2)} (${rec.payment_method})`
+            ? `${st.name} (${colLabel}): ${rec.status} em ${formatDateBR(rec.payment_date)}, R$ ${rec.amount_paid.toFixed(2)} (${rec.payment_method})`
             : clickMode === 'quick_check'
-            ? `Clique para dar CHECK hoje (${String(todayDay).padStart(2, '0')}/${String(currentMonth).padStart(2, '0')})`
+            ? `Marcar pago hoje (${String(todayDay).padStart(2, '0')}/${String(currentMonth).padStart(2, '0')})`
             : clickMode === 'quick_lock'
-            ? `Clique para preencher em VERMELHO (Trancar ${colLabel})`
-            : `Clique para registrar ${colLabel}`
+            ? `Trancar ${colLabel}`
+            : `Editar ${colLabel}`
         }
-        className={`w-12 h-7 rounded-lg font-bold text-[10px] border transition-all inline-flex items-center justify-center gap-0.5 cursor-pointer ${
+        className={`w-14 h-8 rounded-xl font-bold text-[10px] border transition-all inline-flex items-center justify-center gap-0.5 cursor-pointer ${
           isLocked
             ? 'bg-rose-600 text-white border-rose-700 hover:bg-rose-700 shadow-xs'
             : isPaid
-            ? 'bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 shadow-2xs'
             : isPend
-            ? 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200'
+            ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
             : clickMode === 'quick_lock'
-            ? 'bg-white text-slate-300 border-slate-200 hover:bg-rose-100 hover:border-rose-400 hover:text-rose-600'
-            : 'bg-white text-slate-300 border-slate-200 hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700'
+            ? 'bg-white text-slate-300 border-slate-200/90 hover:bg-rose-50 hover:border-rose-400 hover:text-rose-600'
+            : 'bg-white text-slate-300 border-slate-200/90 hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700'
         }`}
       >
         {isLocked ? (
-          <Minus className="w-4 h-4 stroke-[3]" />
+          <Minus className="w-4 h-4 " />
         ) : isPaid ? (
           <>
-            <Check className="w-3 h-3 stroke-[3] text-emerald-700 shrink-0" />
+            <Check className="w-3 h-3  text-emerald-700 shrink-0" />
             <span>{formatCellDay(rec)}</span>
           </>
         ) : isPend ? (
-          '⏳'
+          'Pend.'
         ) : (
           ''
         )}
@@ -571,26 +598,23 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border border-slate-700 animate-fade-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{toast}</span>
+        </div>
+      )}
+
       {/* Cabeçalho e Ações */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         {!embedded ? (
           <div>
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                Controle de Pagamentos & Planilha K–W
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-acqua-100 text-acqua-800">
-                SQLite Ativo
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Visualize os meses com check e dia pago, quem falta pagar ou preencha em vermelho ao trancar
-            </p>
+            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+              Pagamentos
+            </h2>
           </div>
         ) : (
-          <div className="text-xs text-slate-500">
-            Pagamentos salvos em SQLite — estrutura K–W (dez/26 + 2027) e anos anteriores
-          </div>
+          <div />
         )}
 
         <div className="flex flex-wrap items-center gap-2">
@@ -605,7 +629,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               }`}
             >
               <Table2 className="w-3.5 h-3.5" />
-              Planilha K–W (dez/26 → DEZ/27)
+              Dez/26 a Dez/27
             </button>
             <button
               onClick={() => setViewMode('monthly')}
@@ -616,7 +640,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               }`}
             >
               <ListChecks className="w-3.5 h-3.5" />
-              Em Dia / Faltando ({monthObj.short})
+              Por mês ({monthObj.short})
             </button>
             <button
               onClick={() => setViewMode('annual')}
@@ -627,7 +651,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
-              Histórico ({selectedYear})
+              Anual ({selectedYear})
             </button>
           </div>
 
@@ -636,15 +660,15 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition-all cursor-pointer"
           >
             <Zap className="w-3.5 h-3.5" />
-            Lançar Lote
+            Lançar vários meses
           </button>
 
           <button
             onClick={() => openSingleModal()}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-vital-600 hover:bg-vital-700 text-white font-bold text-xs shadow-sm shadow-vital-600/20 transition-all cursor-pointer"
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            Registrar Pagamento
+            <Plus className="w-4 h-4 " />
+            Novo pagamento
           </button>
         </div>
       </div>
@@ -653,30 +677,30 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       {viewMode === 'monthly' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            title={`Em Dia (${monthObj.label}/${selectedYear})`}
+            title={`Em dia (${monthObj.label}/${selectedYear})`}
             value={`${monthSummary.paidCount} alunos`}
             subtitle={`Recebido: R$ ${monthSummary.paidAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
             icon={CheckCircle2}
             colorScheme="green"
           />
           <StatCard
-            title={`Faltando Pagar (${monthObj.short})`}
+            title={`Em aberto (${monthObj.short})`}
             value={`${monthSummary.missingCount} alunos`}
             subtitle={`Previsto: R$ ${monthSummary.missingAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
             icon={Clock}
             colorScheme="amber"
           />
           <StatCard
-            title="Vencidos / Em Atraso"
+            title="Em atraso"
             value={`${monthSummary.overdueCount} alunos`}
-            subtitle={`R$ ${monthSummary.overdueAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} vencido`}
+            subtitle={`R$ ${monthSummary.overdueAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} vencidos`}
             icon={AlertOctagon}
             colorScheme="teal"
           />
           <StatCard
-            title="Trancados (Traço Vermelho)"
+            title="Trancados"
             value={`${monthSummary.lockedCount} alunos`}
-            subtitle="Sem novas cobranças no mês"
+            subtitle="Sem cobrança no mês"
             icon={Ban}
             colorScheme="blue"
           />
@@ -684,30 +708,30 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       ) : viewMode === 'kw' ? (
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <StatCard
-            title="Pagos em dez/26 (Col. K)"
+            title="Pagos em Dez/26"
             value={`${kwSummary.decPaid} alunos`}
-            subtitle={`Faltam ${Math.max(0, students.length - kwSummary.decPaid - kwSummary.lockedStudents)} em dez/26`}
+            subtitle={`Faltam ${Math.max(0, students.length - kwSummary.decPaid - kwSummary.lockedStudents)} em aberto`}
             icon={CheckCircle2}
             colorScheme="green"
           />
           <StatCard
-            title="Adiantados JAN/27 (Col. L)"
+            title="Adiantados (Jan/27)"
             value={`${kwSummary.jan27Paid} alunos`}
-            subtitle="Pagamentos já confirmados para 2027"
+            subtitle="Quitados para 2027"
             icon={Calendar}
             colorScheme="blue"
           />
           <StatCard
-            title="Alunos com Trancamento"
+            title="Trancados"
             value={`${kwSummary.lockedStudents} alunos`}
-            subtitle="Marcados em vermelho (—)"
+            subtitle="Cobranças suspensas"
             icon={Ban}
             colorScheme="amber"
           />
           <StatCard
-            title="Total na Planilha"
-            value={`${students.length} fichas`}
-            subtitle="Estrutura fiel das colunas K até W"
+            title="Total de alunos"
+            value={`${computeUniqueStudentStats(students).uniqueStudents} alunos`}
+            subtitle={`${students.length} matrículas (${computeUniqueStudentStats(students).multiModalityStudents} com 2 modalidades)`}
             icon={CreditCard}
             colorScheme="teal"
           />
@@ -715,9 +739,9 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
-            title={`Total Recebido em ${selectedYear}`}
+            title={`Recebido em ${selectedYear}`}
             value={`R$ ${yearSummary.paidAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
-            subtitle={`${yearSummary.paidCount} mensalidades quitadas`}
+            subtitle={`${yearSummary.paidCount} mensalidades pagas`}
             icon={CheckCircle2}
             colorScheme="green"
           />
@@ -729,9 +753,9 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
             colorScheme="amber"
           />
           <StatCard
-            title={`Meses Trancados (${selectedYear})`}
+            title={`Meses trancados (${selectedYear})`}
             value={`${yearSummary.lockedCount} registros`}
-            subtitle="Marcados em vermelho com traço"
+            subtitle="Períodos sem cobrança"
             icon={Ban}
             colorScheme="blue"
           />
@@ -775,7 +799,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Buscar aluno por nome, nº ficha ou observação (ex: PIX, Brendon)..."
+              placeholder="Buscar por nome, ficha ou observação (ex: PIX)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-acqua-500"
@@ -793,22 +817,22 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
           </select>
         </div>
 
-        {/* Modo de clique na grade K-W e Anual */}
+        {/* Modo de clique + Filtro rápido K-W */}
         {viewMode !== 'monthly' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-slate-500">Ao clicar em um quadradinho vazio:</span>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold text-slate-400 mr-1">Ação ao clicar:</span>
               <button
                 type="button"
                 onClick={() => setClickMode('quick_check')}
                 className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   clickMode === 'quick_check'
                     ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-emerald-700'
                 }`}
               >
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-                Dar Check Hoje (Dia {String(todayDay).padStart(2, '0')})
+                <Check className="w-3.5 h-3.5 " />
+                Marcar pago (dia {String(todayDay).padStart(2, '0')})
               </button>
               <button
                 type="button"
@@ -816,40 +840,80 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                 className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   clickMode === 'quick_lock'
                     ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                    : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-rose-300 hover:text-rose-700'
                 }`}
               >
-                <Minus className="w-3.5 h-3.5 stroke-[3]" />
-                Preencher Vermelho (Trancar —)
+                <Minus className="w-3.5 h-3.5 " />
+                Trancar mês
               </button>
               <button
                 type="button"
                 onClick={() => setClickMode('edit')}
                 className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   clickMode === 'edit'
-                    ? 'bg-slate-800 text-white border-slate-800 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                 }`}
               >
                 <Edit3 className="w-3.5 h-3.5" />
-                Abrir Detalhes (Dia / PIX)
+                Editar detalhes
               </button>
             </div>
 
-            <div className="flex items-center gap-3 text-[10px] font-semibold text-slate-500">
-              <span className="inline-flex items-center gap-1">
-                <span className="inline-block w-3 h-3 rounded bg-emerald-200 border border-emerald-400" /> Pago + dia
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="inline-block w-3 h-3 rounded bg-rose-600 border border-rose-700" /> Trancado (—)
-              </span>
-            </div>
+            {viewMode === 'kw' && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setKwStatusFilter('all')}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                    kwStatusFilter === 'all'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  Todos ({students.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKwStatusFilter('missing_dec')}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                    kwStatusFilter === 'missing_dec'
+                      ? 'bg-amber-600 text-white border-amber-600'
+                      : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                  }`}
+                >
+                  Faltam dez/26 ({Math.max(0, students.length - kwSummary.decPaid - kwSummary.lockedStudents)})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKwStatusFilter('paid_dec')}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                    kwStatusFilter === 'paid_dec'
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                  }`}
+                >
+                  Pagos dez/26 ({kwSummary.decPaid})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKwStatusFilter('locked')}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                    kwStatusFilter === 'locked'
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                  }`}
+                >
+                  Trancados ({kwSummary.lockedStudents})
+                </button>
+              </div>
+            )}
           </div>
         )}
 
         {/* Botões rápidos Em Dia / Faltando Pagar */}
         {viewMode === 'monthly' && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
             <button
               onClick={() => setStatusFilter('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
@@ -868,7 +932,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                   : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
               }`}
             >
-              ❌ Faltando Pagar ({monthSummary.missingCount})
+              Faltando Pagar ({monthSummary.missingCount})
             </button>
             <button
               onClick={() => setStatusFilter('overdue')}
@@ -878,7 +942,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                   : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
               }`}
             >
-              🔴 Vencidos / Atrasados ({monthSummary.overdueCount})
+              Vencidos ({monthSummary.overdueCount})
             </button>
             <button
               onClick={() => setStatusFilter('upcoming')}
@@ -888,7 +952,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                   : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100'
               }`}
             >
-              🟡 A Vencer ({monthSummary.upcomingCount})
+              A Vencer ({monthSummary.upcomingCount})
             </button>
             <button
               onClick={() => setStatusFilter('paid')}
@@ -898,7 +962,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                   : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
               }`}
             >
-              ✅ Em Dia / Pagos ({monthSummary.paidCount})
+              Pagos ({monthSummary.paidCount})
             </button>
             <button
               onClick={() => setStatusFilter('locked')}
@@ -908,7 +972,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                   : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
               }`}
             >
-              ⛔ Trancados ({monthSummary.lockedCount})
+              Trancados ({monthSummary.lockedCount})
             </button>
           </div>
         )}
@@ -922,25 +986,25 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   <th colSpan={4} className="py-2 px-4 border-r border-slate-200 bg-slate-100/70 text-slate-600">
-                    Cadastro do Aluno
+                    Aluno e vencimento
                   </th>
                   <th className="py-2 px-2 text-center border-r border-slate-200 bg-acqua-50/70 text-acqua-800">
-                    Col. K
+                    2026
                   </th>
                   <th colSpan={12} className="py-2 px-2 text-center bg-emerald-50/60 text-emerald-900">
-                    Pagamento 2027 (Colunas L até W)
+                    Mensalidades 2027
                   </th>
                 </tr>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-2.5 px-3 text-center">Ficha</th>
-                  <th className="py-2.5 px-4 min-w-[200px]">Aluno</th>
-                  <th className="py-2.5 px-3 text-center">Venc.</th>
-                  <th className="py-2.5 px-3 border-r border-slate-200">Obs</th>
+                <tr className="border-b border-slate-200 bg-slate-50/90 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th className="py-3 px-3 text-center sticky left-0 z-20 bg-slate-50">Ficha</th>
+                  <th className="py-3 px-4 min-w-[210px] sticky left-[58px] z-20 bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">Aluno</th>
+                  <th className="py-3 px-3 text-center">Venc.</th>
+                  <th className="py-3 px-3 border-r border-slate-200">Obs</th>
                   {kwColumns.map((col, idx) => (
                     <th
                       key={col.key}
-                      className={`py-2.5 px-1 text-center ${
-                        idx === 0 ? 'bg-acqua-50/60 text-acqua-900 border-r border-slate-200' : ''
+                      className={`py-3 px-1 text-center ${
+                        idx === 0 ? 'bg-acqua-50/70 text-acqua-900 border-r border-slate-200' : ''
                       }`}
                     >
                       {col.label}
@@ -952,11 +1016,11 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                 {filteredStudents.map((st) => {
                   const isRowLocked = st.status === 'suspended' || st.month_status === 'Trancado';
                   return (
-                    <tr key={st.id} className={`hover:bg-slate-50/70 ${isRowLocked ? 'bg-rose-50/25' : ''}`}>
-                      <td className="py-2 px-3 text-center font-mono font-bold text-acqua-700">
+                    <tr key={st.id} className={`group hover:bg-slate-50/90 transition-colors ${isRowLocked ? 'bg-rose-50/25' : 'bg-white'}`}>
+                      <td className={`py-2.5 px-3 text-center font-mono font-bold text-acqua-700 sticky left-0 z-10 ${isRowLocked ? 'bg-rose-50/80' : 'bg-white group-hover:bg-slate-50'}`}>
                         #{st.registration_number}
                       </td>
-                      <td className="py-2 px-4">
+                      <td className={`py-2.5 px-4 sticky left-[58px] z-10 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] ${isRowLocked ? 'bg-rose-50/80' : 'bg-white group-hover:bg-slate-50'}`}>
                         <div className="flex items-center gap-1.5">
                           <span className={`font-bold ${isRowLocked ? 'text-rose-800' : 'text-slate-900'}`}>
                             {st.name}
@@ -1010,13 +1074,13 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                   <th className="py-3.5 px-4 text-center w-20">Ficha</th>
-                  <th className="py-3.5 px-5">Aluno & Modalidade</th>
+                  <th className="py-3.5 px-5">Aluno</th>
                   <th className="py-3.5 px-4">Vencimento</th>
                   <th className="py-3.5 px-4">Situação ({monthObj.short}/{selectedYear})</th>
-                  <th className="py-3.5 px-4">Data Pgto</th>
-                  <th className="py-3.5 px-4">Forma & Valor</th>
+                  <th className="py-3.5 px-4">Data</th>
+                  <th className="py-3.5 px-4">Valor e forma</th>
                   <th className="py-3.5 px-4">Observações</th>
-                  <th className="py-3.5 px-5 text-right">Ação</th>
+                  <th className="py-3.5 px-5 text-right">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -1040,7 +1104,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                         {kind === 'paid' && <Badge variant="success">Em Dia (Pago)</Badge>}
                         {kind === 'locked' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white">
-                            <Minus className="w-3 h-3 stroke-[3]" /> Trancado
+                            <Minus className="w-3 h-3 " /> Trancado
                           </span>
                         )}
                         {kind === 'overdue' && <Badge variant="danger">Faltando Pagar (Vencido)</Badge>}
@@ -1073,24 +1137,23 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                         {record?.notes || st.notes || '—'}
                       </td>
                       <td className="py-3.5 px-5 text-right">
-                        <button
-                          onClick={() => openSingleModal(st, selectedMonth, selectedYear, record || undefined)}
-                          className={`px-3 py-1.5 rounded-xl font-bold text-[11px] transition-all inline-flex items-center gap-1 cursor-pointer ${
-                            kind === 'paid' || kind === 'locked'
-                              ? 'border border-slate-200 text-slate-600 hover:bg-slate-100'
-                              : 'bg-vital-600 hover:bg-vital-700 text-white shadow-xs'
-                          }`}
-                        >
-                          {kind === 'paid' || kind === 'locked' ? (
-                            <>
-                              <Edit3 className="w-3 h-3" /> Editar
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="w-3 h-3" /> Receber
-                            </>
+                        <div className="inline-flex items-center gap-1.5">
+                          {kind !== 'paid' && kind !== 'locked' && (
+                            <button
+                              onClick={() => handleQuickPayMonth(st)}
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-xs transition-all inline-flex items-center gap-1 cursor-pointer"
+                              title="Marcar pagamento como recebido hoje"
+                            >
+                              <Check className="w-3.5 h-3.5 " /> Pago
+                            </button>
                           )}
-                        </button>
+                          <button
+                            onClick={() => openSingleModal(st, selectedMonth, selectedYear, record || undefined)}
+                            className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-[11px] transition-all inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Edit3 className="w-3 h-3" /> {kind === 'paid' || kind === 'locked' ? 'Editar' : 'Detalhes'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1161,8 +1224,8 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       <Modal
         isOpen={isSingleOpen}
         onClose={() => setIsSingleOpen(false)}
-        title="Registrar Pagamento ou Trancamento"
-        subtitle="Salvo permanentemente no SQLite por aluno, mês e ano"
+        title="Registrar pagamento ou trancamento"
+        subtitle="Aluno, competência e status"
         maxWidth="lg"
       >
         <form onSubmit={handleSaveSingle} className="space-y-4 text-xs">
@@ -1174,10 +1237,10 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               onChange={(e) => handleSingleStudentChange(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-acqua-500 font-semibold"
             >
-              <option value="">-- Selecione o aluno --</option>
+              <option value="">Selecione um aluno</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
-                  #{s.registration_number} — {s.name} ({s.modality})
+                  #{s.registration_number} - {s.name} ({s.modality})
                 </option>
               ))}
             </select>
@@ -1225,9 +1288,9 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                     : 'border-amber-300 bg-amber-50 text-amber-800'
                 }`}
               >
-                <option value="Pago">✅ Pago (Check + Dia)</option>
-                <option value="Pendente">⏳ Pendente</option>
-                <option value="Trancado">⛔ Trancado (Traço Vermelho)</option>
+                <option value="Pago">Pago (Confirmado)</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Trancado">Trancado (Suspenso)</option>
               </select>
             </div>
           </div>
@@ -1296,7 +1359,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                 Aluno trancou a mensalidade?
               </div>
               <div className="text-rose-700">
-                Preenche em <strong>vermelho com traço (—)</strong> deste mês até DEZ/2027 e para de cobrar.
+                Suspende as cobranças deste mês até dezembro de 2027 e altera a matrícula para <strong>Trancada</strong>.
               </div>
             </div>
             <button
@@ -1305,7 +1368,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               disabled={saving || !singleForm.student_id}
               className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shrink-0 cursor-pointer"
             >
-              ⛔ Trancar deste mês em diante
+              Trancar deste mês em diante
             </button>
           </div>
 
@@ -1344,7 +1407,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
                 {saving
                   ? 'Salvando...'
                   : singleForm.status === 'Trancado'
-                  ? 'Salvar Traço Vermelho'
+                  ? 'Confirmar Trancamento'
                   : 'Salvar Pagamento'}
               </button>
             </div>
@@ -1356,8 +1419,8 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
       <Modal
         isOpen={isBatchOpen}
         onClose={() => setIsBatchOpen(false)}
-        title="Lançamento Rápido de Histórico (Vários Meses)"
-        subtitle="Marque vários meses de um ano de uma só vez (pago, pendente ou trancado)"
+        title="Lançar vários meses"
+        subtitle="Selecione o aluno e os meses do ano"
         maxWidth="xl"
       >
         <form onSubmit={handleSaveBatch} className="space-y-4 text-xs">
@@ -1379,7 +1442,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               >
                 {students.map((s) => (
                   <option key={s.id} value={s.id}>
-                    #{s.registration_number} — {s.name} ({s.modality})
+                    #{s.registration_number} - {s.name} ({s.modality})
                   </option>
                 ))}
               </select>
@@ -1508,7 +1571,7 @@ export const Payments: React.FC<PaymentsProps> = ({ embedded = false }) => {
               >
                 <option value="Pago">Pago</option>
                 <option value="Pendente">Pendente</option>
-                <option value="Trancado">⛔ Trancado (Vermelho)</option>
+                <option value="Trancado">Trancado (Suspenso)</option>
               </select>
             </div>
           </div>

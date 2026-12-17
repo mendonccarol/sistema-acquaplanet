@@ -1,0 +1,615 @@
+{
+  "name": "@acqua-planet/icons",
+  "style": "duotone-filled",
+  "framework": "react",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "waves",
+      "label": "Waves",
+      "group": "brand",
+      "tags": [
+        "water",
+        "swimming",
+        "pool"
+      ],
+      "component": "WavesIcon"
+    },
+    {
+      "name": "menu",
+      "label": "Menu",
+      "group": "actions",
+      "tags": [
+        "navigation",
+        "open"
+      ],
+      "component": "MenuIcon"
+    },
+    {
+      "name": "home",
+      "label": "Home",
+      "group": "navigation",
+      "tags": [
+        "house",
+        "dashboard",
+        "start"
+      ],
+      "component": "HomeIcon"
+    },
+    {
+      "name": "users",
+      "label": "Users",
+      "group": "people",
+      "tags": [
+        "students",
+        "members",
+        "enrollment"
+      ],
+      "component": "UsersIcon"
+    },
+    {
+      "name": "dollar-sign",
+      "label": "Dollar sign",
+      "group": "billing",
+      "tags": [
+        "money",
+        "finance"
+      ],
+      "component": "DollarSignIcon"
+    },
+    {
+      "name": "calendar-days",
+      "label": "Calendar days",
+      "group": "schedule",
+      "tags": [
+        "classes",
+        "schedule"
+      ],
+      "component": "CalendarDaysIcon"
+    },
+    {
+      "name": "activity",
+      "label": "Activity",
+      "group": "health",
+      "tags": [
+        "training",
+        "exercise"
+      ],
+      "component": "ActivityIcon"
+    },
+    {
+      "name": "lock",
+      "label": "Lock",
+      "group": "security",
+      "tags": [
+        "secure",
+        "restricted"
+      ],
+      "component": "LockIcon"
+    },
+    {
+      "name": "file-text",
+      "label": "File text",
+      "group": "documents",
+      "tags": [
+        "document",
+        "notes"
+      ],
+      "component": "FileTextIcon"
+    },
+    {
+      "name": "cake",
+      "label": "Birthday cake",
+      "group": "people",
+      "tags": [
+        "birthday",
+        "celebration",
+        "anniversary"
+      ],
+      "component": "CakeIcon"
+    },
+    {
+      "name": "credit-card",
+      "label": "Credit card",
+      "group": "billing",
+      "tags": [
+        "billing",
+        "payments",
+        "card"
+      ],
+      "component": "CreditCardIcon"
+    },
+    {
+      "name": "chevron-down",
+      "label": "Chevron down",
+      "group": "actions",
+      "tags": [
+        "expand",
+        "dropdown"
+      ],
+      "component": "ChevronDownIcon"
+    },
+    {
+      "name": "log-out",
+      "label": "Log out",
+      "group": "security",
+      "tags": [
+        "sign out",
+        "exit"
+      ],
+      "component": "LogOutIcon"
+    },
+    {
+      "name": "shield-check",
+      "label": "Shield check",
+      "group": "security",
+      "tags": [
+        "verified",
+        "secure"
+      ],
+      "component": "ShieldCheckIcon"
+    },
+    {
+      "name": "dumbbell",
+      "label": "Dumbbell",
+      "group": "training",
+      "tags": [
+        "exercise",
+        "fitness"
+      ],
+      "component": "DumbbellIcon"
+    },
+    {
+      "name": "mail",
+      "label": "Mail",
+      "group": "communication",
+      "tags": [
+        "email",
+        "message"
+      ],
+      "component": "MailIcon"
+    },
+    {
+      "name": "x",
+      "label": "Close",
+      "group": "actions",
+      "tags": [
+        "close",
+        "dismiss"
+      ],
+      "component": "XIcon"
+    },
+    {
+      "name": "search",
+      "label": "Search",
+      "group": "actions",
+      "tags": [
+        "find",
+        "lookup"
+      ],
+      "component": "SearchIcon"
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "group": "communication",
+      "tags": [
+        "call",
+        "contact"
+      ],
+      "component": "PhoneIcon"
+    },
+    {
+      "name": "calendar",
+      "label": "Calendar",
+      "group": "schedule",
+      "tags": [
+        "date",
+        "classes",
+        "schedule"
+      ],
+      "component": "CalendarIcon"
+    },
+    {
+      "name": "sparkles",
+      "label": "Sparkles",
+      "group": "actions",
+      "tags": [
+        "highlight",
+        "special"
+      ],
+      "component": "SparklesIcon"
+    },
+    {
+      "name": "clock",
+      "label": "Clock",
+      "group": "schedule",
+      "tags": [
+        "time",
+        "duration"
+      ],
+      "component": "ClockIcon"
+    },
+    {
+      "name": "map-pin",
+      "label": "Map pin",
+      "group": "location",
+      "tags": [
+        "location",
+        "address"
+      ],
+      "component": "MapPinIcon"
+    },
+    {
+      "name": "arrow-right",
+      "label": "Arrow right",
+      "group": "actions",
+      "tags": [
+        "next",
+        "forward"
+      ],
+      "component": "ArrowRightIcon"
+    },
+    {
+      "name": "check-circle-2",
+      "label": "Approved",
+      "group": "status",
+      "tags": [
+        "complete",
+        "success",
+        "confirmed"
+      ],
+      "component": "CheckCircle2Icon"
+    },
+    {
+      "name": "trending-up",
+      "label": "Trending up",
+      "group": "analytics",
+      "tags": [
+        "growth",
+        "chart"
+      ],
+      "component": "TrendingUpIcon"
+    },
+    {
+      "name": "alert-octagon",
+      "label": "Alert octagon",
+      "group": "status",
+      "tags": [
+        "warning",
+        "attention"
+      ],
+      "component": "AlertOctagonIcon"
+    },
+    {
+      "name": "plus",
+      "label": "Plus",
+      "group": "actions",
+      "tags": [
+        "add",
+        "create"
+      ],
+      "component": "PlusIcon"
+    },
+    {
+      "name": "shield-alert",
+      "label": "Shield alert",
+      "group": "security",
+      "tags": [
+        "warning",
+        "security"
+      ],
+      "component": "ShieldAlertIcon"
+    },
+    {
+      "name": "arrow-up-right",
+      "label": "Arrow up right",
+      "group": "actions",
+      "tags": [
+        "open",
+        "external"
+      ],
+      "component": "ArrowUpRightIcon"
+    },
+    {
+      "name": "arrow-down-right",
+      "label": "Arrow down right",
+      "group": "actions",
+      "tags": [
+        "download",
+        "direction"
+      ],
+      "component": "ArrowDownRightIcon"
+    },
+    {
+      "name": "receipt",
+      "label": "Receipt",
+      "group": "billing",
+      "tags": [
+        "invoice",
+        "proof"
+      ],
+      "component": "ReceiptIcon"
+    },
+    {
+      "name": "table-2",
+      "label": "Table",
+      "group": "data",
+      "tags": [
+        "grid",
+        "spreadsheet"
+      ],
+      "component": "Table2Icon"
+    },
+    {
+      "name": "trash-2",
+      "label": "Trash",
+      "group": "actions",
+      "tags": [
+        "delete",
+        "remove"
+      ],
+      "component": "Trash2Icon"
+    },
+    {
+      "name": "wallet",
+      "label": "Wallet",
+      "group": "billing",
+      "tags": [
+        "money",
+        "payment"
+      ],
+      "component": "WalletIcon"
+    },
+    {
+      "name": "alert-circle",
+      "label": "Alert circle",
+      "group": "status",
+      "tags": [
+        "warning",
+        "attention"
+      ],
+      "component": "AlertCircleIcon"
+    },
+    {
+      "name": "key-round",
+      "label": "Key",
+      "group": "security",
+      "tags": [
+        "password",
+        "access"
+      ],
+      "component": "KeyRoundIcon"
+    },
+    {
+      "name": "settings",
+      "label": "Settings",
+      "group": "actions",
+      "tags": [
+        "preferences",
+        "configuration"
+      ],
+      "component": "SettingsIcon"
+    },
+    {
+      "name": "flask-conical",
+      "label": "Flask",
+      "group": "tools",
+      "tags": [
+        "experiment",
+        "beta"
+      ],
+      "component": "FlaskConicalIcon"
+    },
+    {
+      "name": "send",
+      "label": "Send",
+      "group": "communication",
+      "tags": [
+        "submit",
+        "message"
+      ],
+      "component": "SendIcon"
+    },
+    {
+      "name": "alert-triangle",
+      "label": "Alert triangle",
+      "group": "status",
+      "tags": [
+        "warning",
+        "caution"
+      ],
+      "component": "AlertTriangleIcon"
+    },
+    {
+      "name": "refresh-cw",
+      "label": "Refresh",
+      "group": "actions",
+      "tags": [
+        "reload",
+        "sync"
+      ],
+      "component": "RefreshCwIcon"
+    },
+    {
+      "name": "eye",
+      "label": "Eye",
+      "group": "actions",
+      "tags": [
+        "view",
+        "preview"
+      ],
+      "component": "EyeIcon"
+    },
+    {
+      "name": "edit-2",
+      "label": "Edit",
+      "group": "actions",
+      "tags": [
+        "write",
+        "change"
+      ],
+      "component": "Edit2Icon"
+    },
+    {
+      "name": "building-2",
+      "label": "Building",
+      "group": "organization",
+      "tags": [
+        "company",
+        "organization"
+      ],
+      "component": "Building2Icon"
+    },
+    {
+      "name": "layers",
+      "label": "Layers",
+      "group": "data",
+      "tags": [
+        "stack",
+        "batch"
+      ],
+      "component": "LayersIcon"
+    },
+    {
+      "name": "file-code",
+      "label": "File code",
+      "group": "documents",
+      "tags": [
+        "code",
+        "document"
+      ],
+      "component": "FileCodeIcon"
+    },
+    {
+      "name": "check-check",
+      "label": "Double check",
+      "group": "status",
+      "tags": [
+        "confirmed",
+        "complete"
+      ],
+      "component": "CheckCheckIcon"
+    },
+    {
+      "name": "zap",
+      "label": "Zap",
+      "group": "actions",
+      "tags": [
+        "fast",
+        "lightning"
+      ],
+      "component": "ZapIcon"
+    },
+    {
+      "name": "list-checks",
+      "label": "List checks",
+      "group": "data",
+      "tags": [
+        "tasks",
+        "checklist"
+      ],
+      "component": "ListChecksIcon"
+    },
+    {
+      "name": "edit-3",
+      "label": "Edit note",
+      "group": "actions",
+      "tags": [
+        "write",
+        "note"
+      ],
+      "component": "Edit3Icon"
+    },
+    {
+      "name": "ban",
+      "label": "Ban",
+      "group": "status",
+      "tags": [
+        "blocked",
+        "cancelled"
+      ],
+      "component": "BanIcon"
+    },
+    {
+      "name": "minus",
+      "label": "Minus",
+      "group": "actions",
+      "tags": [
+        "remove",
+        "subtract"
+      ],
+      "component": "MinusIcon"
+    },
+    {
+      "name": "check",
+      "label": "Check",
+      "group": "status",
+      "tags": [
+        "confirm",
+        "done"
+      ],
+      "component": "CheckIcon"
+    },
+    {
+      "name": "user-check",
+      "label": "User check",
+      "group": "people",
+      "tags": [
+        "verified",
+        "student"
+      ],
+      "component": "UserCheckIcon"
+    },
+    {
+      "name": "chevron-up",
+      "label": "Chevron up",
+      "group": "actions",
+      "tags": [
+        "collapse",
+        "dropdown"
+      ],
+      "component": "ChevronUpIcon"
+    },
+    {
+      "name": "chevrons-up-down",
+      "label": "Sort",
+      "group": "actions",
+      "tags": [
+        "sort",
+        "order"
+      ],
+      "component": "ChevronsUpDownIcon"
+    },
+    {
+      "name": "heart-pulse",
+      "label": "Heart pulse",
+      "group": "health",
+      "tags": [
+        "health",
+        "wellness"
+      ],
+      "component": "HeartPulseIcon"
+    },
+    {
+      "name": "unlock",
+      "label": "Unlock",
+      "group": "security",
+      "tags": [
+        "access",
+        "open"
+      ],
+      "component": "UnlockIcon"
+    },
+    {
+      "name": "user",
+      "label": "User",
+      "group": "people",
+      "tags": [
+        "profile",
+        "person"
+      ],
+      "component": "UserIcon"
+    }
+  ]
+}

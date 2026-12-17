@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.api import auth, dashboard, students, financial, classes, workouts, checkin, nfse, birthdays
+from app.api import auth, dashboard, students, financial, classes, workouts, checkin, nfse, nfse_corvo, birthdays
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -27,6 +27,7 @@ app.include_router(classes.router, prefix="/api")
 app.include_router(workouts.router, prefix="/api")
 app.include_router(checkin.router, prefix="/api")
 app.include_router(nfse.router, prefix="/api")
+app.include_router(nfse_corvo.router, prefix="/api")
 app.include_router(birthdays.router, prefix="/api")
 
 @app.get("/")

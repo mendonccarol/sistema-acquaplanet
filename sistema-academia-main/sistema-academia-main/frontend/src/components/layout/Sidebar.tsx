@@ -1,17 +1,5 @@
 import React from 'react';
-import {
-  LayoutDashboard,
-  Users,
-  DollarSign,
-  CalendarDays,
-  Activity,
-  ScanLine,
-  Lock,
-  Waves,
-  FileText,
-  Cake,
-  CreditCard
-} from 'lucide-react';
+import { HomeIcon as Home, UsersIcon as Users, DollarSignIcon as DollarSign, CalendarDaysIcon as CalendarDays, ActivityIcon as Activity, LockIcon as Lock, WavesIcon as Waves, FileTextIcon as FileText, CakeIcon as Cake, CreditCardIcon as CreditCard } from '../icons/src';
 import { useAuth } from '../../context/AuthContext';
 
 interface SidebarProps {
@@ -21,127 +9,129 @@ interface SidebarProps {
   setIsOpen: (open: boolean) => void;
 }
 
+interface NavGroup {
+  label: string;
+  items: {
+    id: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    restricted?: boolean;
+  }[];
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({
   currentTab,
   setCurrentTab,
   isOpen,
-  setIsOpen
+  setIsOpen,
 }) => {
   const { isAdmin } = useAuth();
 
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'students', label: 'Alunos & Matrículas', icon: Users },
-    { id: 'payments', label: 'Controle de Pagamentos', icon: CreditCard },
+  const navGroups: NavGroup[] = [
     {
-      id: 'financial',
-      label: 'Financeiro',
-      icon: DollarSign,
-      restricted: true,
-      badge: 'Admin'
+      label: 'Operação',
+      items: [
+        { id: 'dashboard', label: 'Início', icon: Home },
+        { id: 'payments', label: 'Pagamentos', icon: CreditCard },
+        { id: 'students', label: 'Alunos', icon: Users },
+        { id: 'classes', label: 'Turmas e piscinas', icon: CalendarDays },
+      ],
     },
     {
-      id: 'nfse',
-      label: 'Notas Fiscais',
-      icon: FileText,
-      restricted: true,
-      badge: 'Admin'
+      label: 'Gestão',
+      items: [
+        { id: 'financial', label: 'Financeiro', icon: DollarSign, restricted: true },
+        { id: 'nfse', label: 'Notas fiscais', icon: FileText, restricted: true },
+      ],
     },
-    { id: 'classes', label: 'Turmas & Piscinas', icon: CalendarDays },
-    { id: 'birthdays', label: 'Aniversariantes', icon: Cake },
-    { id: 'workouts', label: 'Treinos & Natação', icon: Activity },
-    { id: 'checkin', label: 'Terminal Catraca', icon: ScanLine },
+    {
+      label: 'Relacionamento',
+      items: [
+        { id: 'birthdays', label: 'Aniversariantes', icon: Cake },
+        { id: 'workouts', label: 'Treinos', icon: Activity },
+      ],
+    },
   ];
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-900/30 backdrop-blur-[2px] z-40 lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-40 w-60 bg-white border-r border-slate-200/70 flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Acqua Planet Branding */}
-        <div className="h-16 flex items-center px-6 border-b border-slate-100 gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-acqua-600 via-acqua-500 to-vital-400 flex items-center justify-center text-white shadow-md shadow-acqua-500/20">
-            <Waves className="w-6 h-6 stroke-[2.2]" />
+        {/* Brand Header */}
+        <div className="h-14 flex items-center px-5 gap-2.5 border-b border-slate-100/90 shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-acqua-600 flex items-center justify-center text-white shrink-0">
+            <Waves className="w-4 h-4 " />
           </div>
-          <div>
-            <h1 className="text-base font-extrabold text-slate-900 tracking-tight leading-none flex items-center gap-1">
-              Acqua<span className="text-acqua-600">Planet</span>
-            </h1>
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mt-0.5">
-              Academia & Natação
-            </p>
-          </div>
+          <span className="text-[15px] font-bold text-slate-900 tracking-tight">
+            Acqua<span className="text-acqua-600">Planet</span>
+          </span>
         </div>
 
-        {/* Navigation List */}
-        <nav className="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto">
-          <div className="px-3 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            Menu Principal
-          </div>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = currentTab === item.id;
-            const isRestrictedForUser = item.restricted && !isAdmin;
+        {/* Navigation Groups */}
+        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+          {navGroups.map((group) => (
+            <div key={group.label}>
+              <div className="px-2.5 pb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                {group.label}
+              </div>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = currentTab === item.id;
+                  const isRestrictedForUser = item.restricted && !isAdmin;
 
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setCurrentTab(item.id);
-                  setIsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
-                  active
-                    ? 'bg-acqua-50 text-acqua-700 shadow-sm shadow-acqua-500/10'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      active ? 'text-acqua-600' : 'text-slate-400 group-hover:text-slate-600'
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </div>
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setCurrentTab(item.id);
+                        setIsOpen(false);
+                      }}
+                      className={`relative w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-colors group cursor-pointer ${
+                        active
+                          ? 'bg-acqua-50/90 text-acqua-700 font-semibold'
+                          : 'text-slate-600 font-medium hover:bg-slate-100/70 hover:text-slate-900'
+                      }`}
+                    >
+                      {active && (
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-acqua-600" />
+                      )}
 
-                {item.restricted && (
-                  <div className="flex items-center gap-1">
-                    {isRestrictedForUser ? (
-                      <Lock className="w-3.5 h-3.5 text-slate-400" />
-                    ) : (
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-acqua-100 text-acqua-700">
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </button>
-            );
-          })}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 transition-colors ${
+                            active
+                              ? 'text-acqua-600'
+                              : 'text-slate-400 group-hover:text-slate-600'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </div>
+
+                      {isRestrictedForUser && (
+                        <Lock className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        {/* Status card na base da sidebar */}
-        <div className="p-4 border-t border-slate-100">
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 to-acqua-50/50 border border-acqua-100/60">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[11px] font-bold text-slate-700">Piscina Principal Ativa</span>
-            </div>
-            <p className="text-[10px] text-slate-500 leading-relaxed">
-              Água tratada e aquecida a 29.5°C. Cloração e bombas em funcionamento normal.
-            </p>
-          </div>
+        {/* Minimal Footer */}
+        <div className="px-5 py-3 border-t border-slate-100/90 text-[11px] text-slate-400 font-medium">
+          Acqua Planet
         </div>
       </aside>
     </>

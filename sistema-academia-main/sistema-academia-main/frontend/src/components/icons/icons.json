@@ -1,0 +1,1780 @@
+{
+  "package": {
+    "name": "@acqua-planet/icons",
+    "version": "0.1.0"
+  },
+  "framework": "react",
+  "style": "./icon-style.json",
+  "icons": [
+    {
+      "name": "waves",
+      "label": "Waves",
+      "group": "brand",
+      "tags": [
+        "water",
+        "swimming",
+        "pool"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3 6h18c0 2.4-1.8 4-4 4-2.5 0-3-1.8-5-1.8S9.5 10 7 10c-2.2 0-4-1.6-4-4z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3 11.5h18c0 2.4-1.8 4-4 4-2.5 0-3-1.8-5-1.8S9.5 15.5 7 15.5c-2.2 0-4-1.6-4-4z"
+        },
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3 17h18c0 2.1-1.8 3.5-4 3.5-2.5 0-3-1.5-5-1.5s-2.5 1.5-5 1.5c-2.2 0-4-1.4-4-3.5z"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "label": "Menu",
+      "group": "actions",
+      "tags": [
+        "navigation",
+        "open"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 6h16",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 12h16",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 18h16",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "home",
+      "label": "Home",
+      "group": "navigation",
+      "tags": [
+        "house",
+        "dashboard",
+        "start"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m3 10 7.8-6.3a2 2 0 0 1 2.4 0L21 10l-1.8 2L12 6.5 4.8 12z"
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10,
+          "y": 14,
+          "width": 4,
+          "height": 7,
+          "rx": 1.2
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "label": "Users",
+      "group": "people",
+      "tags": [
+        "students",
+        "members",
+        "enrollment"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 9,
+          "cy": 7,
+          "r": 4
+        },
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M2.5 20v-1a6.5 6.5 0 0 1 13 0v1z"
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 17,
+          "cy": 8.5,
+          "r": 3
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M16 14a5.5 5.5 0 0 1 5.5 5.5v.5H16z"
+        }
+      ]
+    },
+    {
+      "name": "dollar-sign",
+      "label": "Dollar sign",
+      "group": "billing",
+      "tags": [
+        "money",
+        "finance"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M16.5 6.5c-.8-1.2-2.2-2-4.5-2-2.5 0-4 1.2-4 3s1.5 2.7 4 3.3 4 1.4 4 3.3-1.5 3.4-4 3.4c-2.1 0-3.8-.7-4.8-2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 3.5v17",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "calendar-days",
+      "label": "Calendar days",
+      "group": "schedule",
+      "tags": [
+        "classes",
+        "schedule"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 5h16v16H4z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 9h16",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 3v4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M16 3v4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7 13h2m4 0h2m-8 4h2m4 0h2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "activity",
+      "label": "Activity",
+      "group": "health",
+      "tags": [
+        "training",
+        "exercise"
+      ],
+      "shapes": [
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3 12h4l2.2-5.5L13 18l2.2-6H21",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "lock",
+      "label": "Lock",
+      "group": "security",
+      "tags": [
+        "secure",
+        "restricted"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M5 10h14v11H5z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 10V7a4 4 0 0 1 8 0v3",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 14v3",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "file-text",
+      "label": "File text",
+      "group": "documents",
+      "tags": [
+        "document",
+        "notes"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M6 3.5h8l4 4V20H6z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14 3.5V8h4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M9 12h6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M9 16h6",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "cake",
+      "label": "Birthday cake",
+      "group": "people",
+      "tags": [
+        "birthday",
+        "celebration",
+        "anniversary"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 12h16v8H4z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 12c1.2-2 2.8-2.5 4-1.4 1.2-1.1 2.8-.6 4 1.4 1.2-2 2.8-2.5 4-1.4 1.2-1.1 2.8-.6 4 1.4v2H4z"
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 6,
+          "width": 2,
+          "height": 4,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 11,
+          "y": 4,
+          "width": 2,
+          "height": 6,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 15,
+          "y": 6,
+          "width": 2,
+          "height": 4,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "credit-card",
+      "label": "Credit card",
+      "group": "billing",
+      "tags": [
+        "billing",
+        "payments",
+        "card"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 5,
+          "width": 18,
+          "height": 14,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 3,
+          "y": 8,
+          "width": 18,
+          "height": 3.5,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 6,
+          "y": 14.5,
+          "width": 4.5,
+          "height": 2,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "chevron-down",
+      "label": "Chevron down",
+      "group": "actions",
+      "tags": [
+        "expand",
+        "dropdown"
+      ],
+      "shapes": [
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m6 9 6 6 6-6",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "log-out",
+      "label": "Log out",
+      "group": "security",
+      "tags": [
+        "sign out",
+        "exit"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M10 4H5v16h5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M13 8l4 4-4 4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 12h9",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "shield-check",
+      "label": "Shield check",
+      "group": "security",
+      "tags": [
+        "verified",
+        "secure"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 3 20 6v5.5c0 4.4-3 7.5-8 9.5-5-2-8-5.1-8-9.5V6z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m8 12 2.5 2.5 5.5-5.5",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "dumbbell",
+      "label": "Dumbbell",
+      "group": "training",
+      "tags": [
+        "exercise",
+        "fitness"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 9v6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7 7v10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M17 7v10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M20 9v6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7 12h10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3.5 10v4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M20.5 10v4",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "mail",
+      "label": "Mail",
+      "group": "communication",
+      "tags": [
+        "email",
+        "message"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3.5 5.5h17v13h-17z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m4 7 8 6 8-6",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "x",
+      "label": "Close",
+      "group": "actions",
+      "tags": [
+        "close",
+        "dismiss"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M6 6l12 12",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M18 6 6 18",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "label": "Search",
+      "group": "actions",
+      "tags": [
+        "find",
+        "lookup"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "fillRule": "evenodd",
+          "d": "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M10 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14.5 14.5 20.5 20.5",
+          "bar": 3
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M6.5 8a4.5 4.5 0 0 1 5.8-2.5",
+          "bar": 2.4
+        }
+      ]
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "group": "communication",
+      "tags": [
+        "call",
+        "contact"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M7 3.5h10v17H7z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M10 6h4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M11 17.5h2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "label": "Calendar",
+      "group": "schedule",
+      "tags": [
+        "date",
+        "classes",
+        "schedule"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 5,
+          "width": 18,
+          "height": 16,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 3,
+          "y": 5,
+          "width": 18,
+          "height": 5,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 3,
+          "width": 2,
+          "height": 5,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 15,
+          "y": 3,
+          "width": 2,
+          "height": 5,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 13,
+          "width": 4,
+          "height": 4,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "sparkles",
+      "label": "Sparkles",
+      "group": "actions",
+      "tags": [
+        "highlight",
+        "special"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "m9 3 1.2 4.8L15 9l-4.8 1.2L9 15l-1.2-4.8L3 9l4.8-1.2z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m18 14 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m18 3 .5 1.5L20 5l-1.5.5L18 7l-.5-1.5L16 5l1.5-.5z"
+        }
+      ]
+    },
+    {
+      "name": "clock",
+      "label": "Clock",
+      "group": "schedule",
+      "tags": [
+        "time",
+        "duration"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 7v5l3.5 2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "map-pin",
+      "label": "Map pin",
+      "group": "location",
+      "tags": [
+        "location",
+        "address"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "arrow-right",
+      "label": "Arrow right",
+      "group": "actions",
+      "tags": [
+        "next",
+        "forward"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 12h15",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m14 7 5 5-5 5",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "check-circle-2",
+      "label": "Approved",
+      "group": "status",
+      "tags": [
+        "complete",
+        "success",
+        "confirmed"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 9
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7 12.5 10.5 16 18 8.5",
+          "bar": 3.2
+        }
+      ]
+    },
+    {
+      "name": "trending-up",
+      "label": "Trending up",
+      "group": "analytics",
+      "tags": [
+        "growth",
+        "chart"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3.5 17.5 9 12l4 3 7.5-8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14.5 7H20v5.5",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "alert-octagon",
+      "label": "Alert octagon",
+      "group": "status",
+      "tags": [
+        "warning",
+        "attention"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M8 3.5h8l4.5 4.5v8L16 20.5H8L3.5 16V8z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 7v6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 16.5v.2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "plus",
+      "label": "Plus",
+      "group": "actions",
+      "tags": [
+        "add",
+        "create"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 4v16",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 12h16",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "shield-alert",
+      "label": "Shield alert",
+      "group": "security",
+      "tags": [
+        "warning",
+        "security"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 3 20 6v5.5c0 4.4-3 7.5-8 9.5-5-2-8-5.1-8-9.5V6z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 7v5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 15.5v.2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "arrow-up-right",
+      "label": "Arrow up right",
+      "group": "actions",
+      "tags": [
+        "open",
+        "external"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M6 18 18 6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 6h10v10",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "arrow-down-right",
+      "label": "Arrow down right",
+      "group": "actions",
+      "tags": [
+        "download",
+        "direction"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M6 6 18 18",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M18 8v10H8",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "receipt",
+      "label": "Receipt",
+      "group": "billing",
+      "tags": [
+        "invoice",
+        "proof"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M5 3.5h14v17l-3-2-4 2-4-2-3 2z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 8h8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 12h8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 16h4",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "table-2",
+      "label": "Table",
+      "group": "data",
+      "tags": [
+        "grid",
+        "spreadsheet"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3.5 4.5h17v15h-17z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3.5 9.5h17",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3.5 14.5h17",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M9 4.5v15",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M15 4.5v15",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "trash-2",
+      "label": "Trash",
+      "group": "actions",
+      "tags": [
+        "delete",
+        "remove"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4.5 7h15",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M9 7V4h6v3",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M6.5 7l1 13h9l1-13",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M10 10.5v6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14 10.5v6",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "wallet",
+      "label": "Wallet",
+      "group": "billing",
+      "tags": [
+        "money",
+        "payment"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 6h15v14H4z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 6l2-2h12",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14 11h6v5h-6a2.5 2.5 0 0 1 0-5z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M15 13.5h.1",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "alert-circle",
+      "label": "Alert circle",
+      "group": "status",
+      "tags": [
+        "warning",
+        "attention"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 7v5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 16v.2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "key-round",
+      "label": "Key",
+      "group": "security",
+      "tags": [
+        "password",
+        "access"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M14 9a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m13 12 7 7",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m17 16 2-2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m19 18 2-2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "label": "Settings",
+      "group": "actions",
+      "tags": [
+        "preferences",
+        "configuration"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 3.5v2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 18.5v2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3.5 12h2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M18.5 12h2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m5.8 5.8 1.4 1.4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m16.8 16.8 1.4 1.4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m18.2 5.8-1.4 1.4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m7.2 16.8-1.4 1.4",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "flask-conical",
+      "label": "Flask",
+      "group": "tools",
+      "tags": [
+        "experiment",
+        "beta"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M9 3.5h6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M10 3.5v6L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5v-6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7 16h10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M9 13h6",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "send",
+      "label": "Send",
+      "group": "communication",
+      "tags": [
+        "submit",
+        "message"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M21 3 10 14",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m21 3-7 18-4-7-7-4z"
+        }
+      ]
+    },
+    {
+      "name": "alert-triangle",
+      "label": "Alert triangle",
+      "group": "status",
+      "tags": [
+        "warning",
+        "caution"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 4 20 19H4z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 9v4.5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 17v.2",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "refresh-cw",
+      "label": "Refresh",
+      "group": "actions",
+      "tags": [
+        "reload",
+        "sync"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M19 8a7.5 7.5 0 0 0-13-2L4 8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 4v4h4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M5 16a7.5 7.5 0 0 0 13 2l2-2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M20 20v-4h-4",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "eye",
+      "label": "Eye",
+      "group": "actions",
+      "tags": [
+        "view",
+        "preview"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3.5 12s3-5.5 8.5-5.5 8.5 5.5 8.5 5.5-3 5.5-8.5 5.5-8.5-5.5-8.5-5.5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "edit-2",
+      "label": "Edit",
+      "group": "actions",
+      "tags": [
+        "write",
+        "change"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 16.5 15.5 5a2.1 2.1 0 0 1 3 3L7 19.5l-4 1z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M13.5 7l3.5 3.5",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "building-2",
+      "label": "Building",
+      "group": "organization",
+      "tags": [
+        "company",
+        "organization"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 20V5l8-2v17",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 9h8v11",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7 7h2m-2 4h2m-2 4h2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M15 12h2m-2 4h2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3.5 20h17",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "layers",
+      "label": "Layers",
+      "group": "data",
+      "tags": [
+        "stack",
+        "batch"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "m12 3 9 5-9 5-9-5z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m3 12 9 5 9-5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m3 16 9 5 9-5",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "file-code",
+      "label": "File code",
+      "group": "documents",
+      "tags": [
+        "code",
+        "document"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M5 3.5h9l5 5V20H5z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14 3.5v5h5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m9 13-2 2 2 2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m15 13 2 2-2 2",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m13.5 12.5-3 5",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "check-check",
+      "label": "Double check",
+      "group": "status",
+      "tags": [
+        "confirmed",
+        "complete"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "m3.5 12 3 3 5.5-6",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m8.5 12 3 3 9-9",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "zap",
+      "label": "Zap",
+      "group": "actions",
+      "tags": [
+        "fast",
+        "lightning"
+      ],
+      "shapes": [
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M13.5 3 5 13h6l-.5 8L19 11h-6z"
+        }
+      ]
+    },
+    {
+      "name": "list-checks",
+      "label": "List checks",
+      "group": "data",
+      "tags": [
+        "tasks",
+        "checklist"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M10 6h10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M10 12h10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M10 18h10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m3.5 6 1.2 1.2L7 4.8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m3.5 12 1.2 1.2L7 10.8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m3.5 18 1.2 1.2L7 16.8",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "edit-3",
+      "label": "Edit note",
+      "group": "actions",
+      "tags": [
+        "write",
+        "note"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 4.5h8",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 8.5h5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 12.5h4",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m9 20 2.5-5.5L17 9a2 2 0 0 1 3 3l-5.5 5.5z"
+        }
+      ]
+    },
+    {
+      "name": "ban",
+      "label": "Ban",
+      "group": "status",
+      "tags": [
+        "blocked",
+        "cancelled"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m5.5 5.5 13 13",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "minus",
+      "label": "Minus",
+      "group": "actions",
+      "tags": [
+        "remove",
+        "subtract"
+      ],
+      "shapes": [
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 12h16",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "label": "Check",
+      "group": "status",
+      "tags": [
+        "confirm",
+        "done"
+      ],
+      "shapes": [
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m4.5 12.5 5 5 10-11",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "user-check",
+      "label": "User check",
+      "group": "people",
+      "tags": [
+        "verified",
+        "student"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M3.5 20v-1a5.5 5.5 0 0 1 11 0v1z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m16 14 2 2 3-3",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "chevron-up",
+      "label": "Chevron up",
+      "group": "actions",
+      "tags": [
+        "collapse",
+        "dropdown"
+      ],
+      "shapes": [
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m6 15 6-6 6 6",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "chevrons-up-down",
+      "label": "Sort",
+      "group": "actions",
+      "tags": [
+        "sort",
+        "order"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "m7 9 5-5 5 5",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "m7 15 5 5 5-5",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "heart-pulse",
+      "label": "Heart pulse",
+      "group": "health",
+      "tags": [
+        "health",
+        "wellness"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M12 20s-8-4.7-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.3-8 10-8 10",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4.5 12h4l2-3.5 3 7 2-3.5h4",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "unlock",
+      "label": "Unlock",
+      "group": "security",
+      "tags": [
+        "access",
+        "open"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M5 10h14v11H5z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8 10V7l2-2h3l2 2v1",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 14v3",
+          "bar": 1.8
+        }
+      ]
+    },
+    {
+      "name": "user",
+      "label": "User",
+      "group": "people",
+      "tags": [
+        "profile",
+        "person"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",
+          "bar": 1.8
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4 20a8 8 0 0 1 16 0z"
+        }
+      ]
+    }
+  ]
+}
